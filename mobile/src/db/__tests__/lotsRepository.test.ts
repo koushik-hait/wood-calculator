@@ -316,4 +316,115 @@ describe('db/repositories/lotsRepository', () => {
       db.close();
     }
   });
+
+  it('reports REQUIRED instead of NOT_FINITE when required dimensions are null or omitted', async () => {
+    const db = createTestDatabase();
+    try {
+      await initializeDatabase(db);
+      const draft = await createLotWithItems(db, { title: 'Validation Check' }, []);
+
+      let roundLogError: unknown;
+      try {
+        await addItemToLot(db, draft.id, {
+          calcType: 'round_log',
+          unitSystem: 'imperial',
+          lengthFt: 10,
+          girthIn: null,
+          quantity: 1,
+          inputSource: 'manual',
+        });
+      } catch (err) {
+        roundLogError = err;
+      }
+
+      expect(roundLogError).toBeInstanceOf(LotValidationError);
+      expect((roundLogError as LotValidationError).errors).toContainEqual({
+        field: 'girthIn',
+        code: 'REQUIRED',
+      });
+      expect((roundLogError as LotValidationError).errors).not.toContainEqual({
+        field: 'girthIn',
+        code: 'NOT_FINITE',
+      });
+
+      let sawnTimberError: unknown;
+      try {
+        await addItemToLot(db, draft.id, {
+          calcType: 'sawn_timber',
+          unitSystem: 'imperial',
+          lengthFt: 10,
+          thicknessIn: 2,
+          quantity: 1,
+          inputSource: 'manual',
+        });
+      } catch (err) {
+        sawnTimberError = err;
+      }
+
+      expect(sawnTimberError).toBeInstanceOf(LotValidationError);
+      expect((sawnTimberError as LotValidationError).errors).toContainEqual({
+        field: 'widthIn',
+        code: 'REQUIRED',
+      });
+      expect((sawnTimberError as LotValidationError).errors).not.toContainEqual({
+        field: 'widthIn',
+        code: 'NOT_FINITE',
+      });
+    } finally {
+      db.close();
+    }
+  });
+
+  it('handles nonexistent itemId safely in updateLotItem and deleteLotItem without mutating existing lots', async () => {
+    const db = createTestDatabase();
+    try {
+      await initializeDatabase(db);
+      const existingLot = await createLotWithItems(
+        db,
+        { title: 'Existing Lot' },
+        [
+          {
+            calcType: 'sawn_timber',
+            unitSystem: 'imperial',
+            lengthFt: 12,
+            widthIn: 6,
+            thicknessIn: 2,
+            quantity: 2,
+            ratePerCft: 500,
+            inputSource: 'manual',
+          },
+        ],
+      );
+
+      const updatedMissing = await updateLotItem(db, 999999, {
+        calcType: 'round_log',
+        unitSystem: 'imperial',
+        lengthFt: 10,
+        girthIn: 40,
+        quantity: 1,
+        ratePerCft: 1000,
+        inputSource: 'manual',
+      });
+      expect(updatedMissing).toBeNull();
+
+      await expect(
+        updateLotItem(db, 999999, {
+          calcType: 'round_log',
+          unitSystem: 'imperial',
+          lengthFt: 10,
+          girthIn: null,
+          quantity: 1,
+          inputSource: 'manual',
+        }),
+      ).rejects.toThrow(LotValidationError);
+
+      const deletedMissing = await deleteLotItem(db, 999999);
+      expect(deletedMissing).toBe(false);
+
+      const reloaded = await getLotById(db, existingLot.id);
+      expect(reloaded).toEqual(existingLot);
+    } finally {
+      db.close();
+    }
+  });
 });

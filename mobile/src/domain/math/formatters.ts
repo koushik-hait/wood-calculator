@@ -3,8 +3,9 @@ export function roundDecimal(value: number, decimals: number): number {
     return 0;
   }
   const factor = 10 ** decimals;
+  const scaled = Math.abs(value) * factor;
   const rounded =
-    (Math.sign(value) * Math.round((Math.abs(value) + Number.EPSILON) * factor)) / factor;
+    (Math.sign(value) * Math.round(scaled + Number.EPSILON * Math.max(1, scaled))) / factor;
   return Object.is(rounded, -0) ? 0 : rounded;
 }
 

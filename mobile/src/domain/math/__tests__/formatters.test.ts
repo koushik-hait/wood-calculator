@@ -5,6 +5,13 @@ describe('math/formatters', () => {
     expect(roundDecimal(6.9444444444, 2)).toBe(6.94);
     expect(roundDecimal(0.196644768, 3)).toBe(0.197);
     expect(roundDecimal(1.005, 2)).toBe(1.01);
+    expect(roundDecimal(2.135, 2)).toBe(2.14);
+    expect(roundDecimal(-2.135, 2)).toBe(-2.14);
+    expect(roundDecimal(1000.015, 2)).toBe(1000.02);
+    expect(roundDecimal(10.005, 2)).toBe(10.01);
+    expect(roundDecimal(1e-7, 2)).toBe(0);
+    expect(roundDecimal(Number.NaN, 2)).toBe(0);
+    expect(roundDecimal(Number.POSITIVE_INFINITY, 2)).toBe(0);
     expect(Object.is(roundDecimal(-0.0001, 2), 0)).toBe(true);
   });
 

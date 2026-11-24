@@ -1,9 +1,9 @@
 import {
   aggregateLotTotals,
   calculateVolume,
-  type CanonicalCalcInput,
   type CurrencyCode,
   DEFAULT_TAPER_FACTOR,
+  validateCalcInput,
 } from '../../domain/math';
 import {
   type CreateLotInput,
@@ -110,59 +110,32 @@ function mapLotItemRow(row: LotItemRow): LotItemRecord {
   };
 }
 
-function toCanonicalInput(item: LotItemInput): CanonicalCalcInput {
-  if (item.calcType === 'sawn_timber') {
-    return {
-      calcType: 'sawn_timber',
-      unitSystem: item.unitSystem,
-      lengthFt: item.lengthFt,
-      widthIn: item.widthIn ?? Number.NaN,
-      thicknessIn: item.thicknessIn ?? Number.NaN,
-      quantity: item.quantity,
-      ratePerCft: item.ratePerCft,
-    };
-  }
-  if (item.calcType === 'standing_tree') {
-    return {
-      calcType: 'standing_tree',
-      unitSystem: item.unitSystem,
-      lengthFt: item.lengthFt,
-      girthIn: item.girthIn ?? Number.NaN,
-      taperFactor: item.taperFactor,
-      quantity: item.quantity,
-      ratePerCft: item.ratePerCft,
-    };
-  }
-  return {
-    calcType: 'round_log',
-    unitSystem: item.unitSystem,
-    lengthFt: item.lengthFt,
-    girthIn: item.girthIn ?? Number.NaN,
-    quantity: item.quantity,
-    ratePerCft: item.ratePerCft,
-  };
-}
-
 function prepareLotItem(item: LotItemInput): PreparedLotItem {
-  const calcResult = calculateVolume(toCanonicalInput(item));
+  const validated = validateCalcInput(item);
+  if (!validated.ok) {
+    throw new LotValidationError('Invalid lot item measurement', validated.errors);
+  }
+
+  const normalized = validated.value;
+  const calcResult = calculateVolume(normalized);
   if (!calcResult.ok) {
     throw new LotValidationError('Invalid lot item measurement', calcResult.errors);
   }
 
   return {
-    calcType: item.calcType,
+    calcType: normalized.calcType,
     woodSpeciesId: item.woodSpeciesId ?? null,
-    unitSystem: item.unitSystem,
-    lengthFt: item.lengthFt,
-    girthIn: item.calcType === 'sawn_timber' ? null : (item.girthIn ?? null),
-    widthIn: item.calcType === 'sawn_timber' ? (item.widthIn ?? null) : null,
-    thicknessIn: item.calcType === 'sawn_timber' ? (item.thicknessIn ?? null) : null,
+    unitSystem: normalized.unitSystem,
+    lengthFt: normalized.lengthFt,
+    girthIn: normalized.calcType === 'sawn_timber' ? null : normalized.girthIn,
+    widthIn: normalized.calcType === 'sawn_timber' ? normalized.widthIn : null,
+    thicknessIn: normalized.calcType === 'sawn_timber' ? normalized.thicknessIn : null,
     taperFactor:
-      item.calcType === 'standing_tree'
-        ? (item.taperFactor ?? DEFAULT_TAPER_FACTOR)
+      normalized.calcType === 'standing_tree'
+        ? normalized.taperFactor
         : DEFAULT_TAPER_FACTOR,
-    quantity: item.quantity,
-    ratePerCft: item.ratePerCft ?? 0,
+    quantity: normalized.quantity,
+    ratePerCft: normalized.ratePerCft,
     volumeCft: calcResult.value.totalCft,
     amount: calcResult.value.amount,
     inputSource: item.inputSource,
@@ -435,19 +408,20 @@ export async function updateLotItem(
   itemId: number,
   itemInput: LotItemInput,
 ): Promise<LotItemRecord | null> {
-  const existing = await db.getFirstAsync<{ id: number; lot_id: number }>(
-    'SELECT id, lot_id FROM lot_items WHERE id = ?',
-    itemId,
-  );
-  if (!existing) {
-    return null;
-  }
-
   const prepared = prepareLotItem(itemInput);
   const now = new Date().toISOString();
+  let updated = false;
 
   await db.withTransactionAsync(async () => {
-    await db.runAsync(
+    const existing = await db.getFirstAsync<{ id: number; lot_id: number }>(
+      'SELECT id, lot_id FROM lot_items WHERE id = ?',
+      itemId,
+    );
+    if (!existing) {
+      return;
+    }
+
+    const updateResult = await db.runAsync(
       `UPDATE lot_items
        SET calc_type = ?, wood_species_id = ?, unit_system = ?,
            length_ft = ?, girth_in = ?, width_in = ?, thickness_in = ?, taper_factor = ?,
@@ -471,8 +445,15 @@ export async function updateLotItem(
       itemId,
     );
 
-    await recalculateLotTotalsInTx(db, existing.lot_id, now);
+    if (updateResult.changes > 0) {
+      await recalculateLotTotalsInTx(db, existing.lot_id, now);
+      updated = true;
+    }
   });
+
+  if (!updated) {
+    return null;
+  }
 
   const updatedRow = await getLotItemRowById(db, itemId);
   return updatedRow ? mapLotItemRow(updatedRow) : null;
@@ -482,21 +463,26 @@ export async function deleteLotItem(
   db: SQLiteExecutor,
   itemId: number,
 ): Promise<boolean> {
-  const existing = await db.getFirstAsync<{ id: number; lot_id: number }>(
-    'SELECT id, lot_id FROM lot_items WHERE id = ?',
-    itemId,
-  );
-  if (!existing) {
-    return false;
-  }
-
   const now = new Date().toISOString();
+  let deleted = false;
+
   await db.withTransactionAsync(async () => {
-    await db.runAsync('DELETE FROM lot_items WHERE id = ?', itemId);
-    await recalculateLotTotalsInTx(db, existing.lot_id, now);
+    const existing = await db.getFirstAsync<{ id: number; lot_id: number }>(
+      'SELECT id, lot_id FROM lot_items WHERE id = ?',
+      itemId,
+    );
+    if (!existing) {
+      return;
+    }
+
+    const deleteResult = await db.runAsync('DELETE FROM lot_items WHERE id = ?', itemId);
+    if (deleteResult.changes > 0) {
+      await recalculateLotTotalsInTx(db, existing.lot_id, now);
+      deleted = true;
+    }
   });
 
-  return true;
+  return deleted;
 }
 
 export async function deleteLot(db: SQLiteExecutor, id: number): Promise<boolean> {
