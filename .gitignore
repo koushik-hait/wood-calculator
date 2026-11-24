@@ -1,3 +1,37 @@
 # Local worktrees and agent scratch
 .worktrees
 .superpowers
+
+# Dependencies
+node_modules/
+
+# Expo & Metro
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native build outputs
+mobile/android/
+mobile/ios/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Logs & caches
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+.metro-health-check*
+coverage/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.env
+.env*.local
