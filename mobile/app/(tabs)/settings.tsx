@@ -1,0 +1,16 @@
+import { StyleSheet, Text, View } from 'react-native';
+
+export default function SettingsScreen() {
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>Settings</Text>
+      <Text style={styles.subtitle}>Species & preferences coming in Milestones 2–3</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
+  title: { fontSize: 20, fontWeight: '600', marginBottom: 8 },
+  subtitle: { fontSize: 14, color: '#666' },
+});
