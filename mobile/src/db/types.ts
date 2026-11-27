@@ -115,7 +115,8 @@ export type AppSettingKey =
   | 'unit_system'
   | 'currency_code'
   | 'shop_name'
-  | 'user_name';
+  | 'user_name'
+  | 'active_lot_draft';
 
 export class LotValidationError extends Error {
   public readonly errors: ValidationError[];

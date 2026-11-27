@@ -1,0 +1,155 @@
+{
+  "app": {
+    "name": "Wood CFT Calculator"
+  },
+  "tabs": {
+    "calculator": "Calculator",
+    "lot": "Lot",
+    "history": "History",
+    "settings": "Settings"
+  },
+  "common": {
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "save": "Save",
+    "edit": "Edit",
+    "clear": "Clear",
+    "apply": "Apply",
+    "close": "Close",
+    "none": "None",
+    "cft": "CFT",
+    "cbm": "CBM",
+    "pcs": "pcs",
+    "perCft": "/ CFT",
+    "errorTitle": "Error",
+    "unexpectedError": "Something went wrong. Please try again."
+  },
+  "units": {
+    "imperial": "ft / in",
+    "metric": "m / cm",
+    "ft": "ft",
+    "in": "in",
+    "m": "m",
+    "cm": "cm"
+  },
+  "calc": {
+    "modes": {
+      "roundLog": "Round Log",
+      "sawnTimber": "Sawn Timber",
+      "standingTree": "Standing Tree"
+    },
+    "fields": {
+      "length": "Length",
+      "usableHeight": "Usable Height",
+      "girth": "Girth",
+      "breastGirth": "Breast-Height Girth",
+      "width": "Width",
+      "thickness": "Thickness",
+      "taperFactor": "Taper Factor",
+      "quantity": "Pieces",
+      "trees": "Trees",
+      "species": "Wood Species (Optional)",
+      "ratePerCft": "Rate per CFT (Optional)"
+    },
+    "result": {
+      "totalVolume": "Total Volume",
+      "perPiece": "{{cft}} CFT / pc",
+      "estimatedAmount": "Estimated Total"
+    },
+    "actions": {
+      "addToLot": "Add to Lot",
+      "saveChanges": "Save Item",
+      "viewLot": "View Lot"
+    },
+    "feedback": {
+      "addedToLot": "Added {{cft}} CFT to Lot"
+    },
+    "errors": {
+      "required": "Required",
+      "notFinite": "Enter a valid number",
+      "notPositive": "Must be greater than 0",
+      "negative": "Cannot be negative",
+      "notInteger": "Enter a whole number",
+      "outOfRange": "Must be between {{min}} and {{max}}",
+      "outOfRangeFt": "Length must be between {{min}} and {{max}} ft",
+      "outOfRangeIn": "Must be between {{min}} and {{max}} in"
+    }
+  },
+  "lot": {
+    "summary": {
+      "pieces": "Pieces",
+      "totalCft": "Total CFT",
+      "totalCbm": "Total CBM",
+      "totalAmount": "Total Amount"
+    },
+    "fields": {
+      "title": "Lot Title",
+      "titlePlaceholder": "e.g. Yard Purchase #1",
+      "customerName": "Customer / Buyer Name",
+      "customerPlaceholder": "Optional buyer name",
+      "notes": "Notes",
+      "notesPlaceholder": "Optional delivery or payment notes",
+      "applyRateAll": "Apply rate to all items",
+      "currency": "Currency"
+    },
+    "actions": {
+      "saveLot": "Save Lot",
+      "clearLot": "Clear",
+      "addItem": "Add Item",
+      "editDetails": "Edit Details",
+      "deleteLot": "Delete Lot",
+      "goToCalculator": "Go to Calculator"
+    },
+    "empty": {
+      "title": "Your lot cart is empty",
+      "subtitle": "Calculate a round log, sawn plank, or standing tree and tap Add to Lot."
+    },
+    "confirm": {
+      "clearTitle": "Clear active lot?",
+      "clearMessage": "This will remove all unsaved items from the active cart.",
+      "deleteItemTitle": "Remove item?",
+      "deleteItemMessage": "This item will be removed and totals will recalculate.",
+      "deleteLotTitle": "Delete saved lot?",
+      "deleteLotMessage": "This permanently deletes the lot and all its items."
+    },
+    "detail": {
+      "screenTitle": "Lot Details",
+      "editItemTitle": "Edit Item",
+      "addItemTitle": "Add Item to Lot",
+      "editDetailsTitle": "Edit Lot Details",
+      "notFoundTitle": "Lot not found",
+      "notFoundSubtitle": "This lot may have been deleted.",
+      "taperTag": "Taper {{value}}",
+      "defaultTitlePrefix": "Lot"
+    }
+  },
+  "history": {
+    "searchPlaceholder": "Search by title, customer, or date (YYYY-MM-DD)",
+    "emptyTitle": "No saved lots yet",
+    "emptySubtitle": "Saved lots from your Lot Cart will appear here offline.",
+    "noResultsTitle": "No matching lots",
+    "noResultsSubtitle": "Try a different title, customer name, or date."
+  },
+  "settings": {
+    "sections": {
+      "language": "Language",
+      "theme": "Appearance",
+      "units": "Default Measurement Units",
+      "currency": "Default Currency"
+    },
+    "languages": {
+      "en": "English",
+      "bn": "বাংলা"
+    },
+    "themes": {
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "currencies": {
+      "INR": "INR (₹)",
+      "BDT": "BDT (৳)"
+    },
+    "footer": "100% offline. All lots and preferences stay privately on this device."
+  }
+}

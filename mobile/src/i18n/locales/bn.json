@@ -1,0 +1,155 @@
+{
+  "app": {
+    "name": "কাঠ সিএফটি ক্যালকুলেটর"
+  },
+  "tabs": {
+    "calculator": "ক্যালকুলেটর",
+    "lot": "লট",
+    "history": "ইতিহাস",
+    "settings": "সেটিংস"
+  },
+  "common": {
+    "cancel": "বাতিল",
+    "delete": "মুছুন",
+    "save": "সংরক্ষণ",
+    "edit": "সম্পাদনা",
+    "clear": "মুছে ফেলুন",
+    "apply": "প্রয়োগ",
+    "close": "বন্ধ",
+    "none": "কোনোটি নয়",
+    "cft": "সিএফটি",
+    "cbm": "সিবিএম",
+    "pcs": "পিস",
+    "perCft": "/ সিএফটি",
+    "errorTitle": "ত্রুটি",
+    "unexpectedError": "কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।"
+  },
+  "units": {
+    "imperial": "ফুট / ইঞ্চি",
+    "metric": "মিটার / সেমি",
+    "ft": "ফুট",
+    "in": "ইঞ্চি",
+    "m": "মি",
+    "cm": "সেমি"
+  },
+  "calc": {
+    "modes": {
+      "roundLog": "গোল কাঠ",
+      "sawnTimber": "চেরা কাঠ",
+      "standingTree": "দাঁড়ানো গাছ"
+    },
+    "fields": {
+      "length": "দৈর্ঘ্য (লম্বা)",
+      "usableHeight": "ব্যবহারযোগ্য উচ্চতা",
+      "girth": "বেড়",
+      "breastGirth": "বুক-সমান উচ্চতার বেড়",
+      "width": "প্রস্থ (চওড়া)",
+      "thickness": "পুরুত্ব (মোটা)",
+      "taperFactor": "টেপার ফ্যাক্টর",
+      "quantity": "সংখ্যা (পিস)",
+      "trees": "গাছের সংখ্যা",
+      "species": "কাঠের ধরন (ঐচ্ছিক)",
+      "ratePerCft": "প্রতি সিএফটি দর (ঐচ্ছিক)"
+    },
+    "result": {
+      "totalVolume": "মোট আয়তন",
+      "perPiece": "{{cft}} সিএফটি / পিস",
+      "estimatedAmount": "আনুমানিক মোট মূল্য"
+    },
+    "actions": {
+      "addToLot": "লটে যোগ করুন",
+      "saveChanges": "আইটেম সংরক্ষণ",
+      "viewLot": "লট দেখুন"
+    },
+    "feedback": {
+      "addedToLot": "লটে {{cft}} সিএফটি যোগ হয়েছে"
+    },
+    "errors": {
+      "required": "আবশ্যক",
+      "notFinite": "সঠিক সংখ্যা লিখুন",
+      "notPositive": "০-এর বেশি হতে হবে",
+      "negative": "ঋণাত্মক হতে পারবে না",
+      "notInteger": "পূর্ণসংখ্যা লিখুন",
+      "outOfRange": "{{min}} থেকে {{max}}-এর মধ্যে হতে হবে",
+      "outOfRangeFt": "দৈর্ঘ্য {{min}} থেকে {{max}} ফুটের মধ্যে হতে হবে",
+      "outOfRangeIn": "{{min}} থেকে {{max}} ইঞ্চির মধ্যে হতে হবে"
+    }
+  },
+  "lot": {
+    "summary": {
+      "pieces": "মোট পিস",
+      "totalCft": "মোট সিএফটি",
+      "totalCbm": "মোট সিবিএম",
+      "totalAmount": "মোট মূল্য"
+    },
+    "fields": {
+      "title": "লটের নাম",
+      "titlePlaceholder": "যেমন: কাঠের চালান #১",
+      "customerName": "ক্রেতার নাম",
+      "customerPlaceholder": "ঐচ্ছিক ক্রেতার নাম",
+      "notes": "নোট",
+      "notesPlaceholder": "ঐচ্ছিক ডেলিভারি বা পেমেন্ট নোট",
+      "applyRateAll": "সব আইটেমে একই দর দিন",
+      "currency": "মুদ্রা"
+    },
+    "actions": {
+      "saveLot": "লট সংরক্ষণ করুন",
+      "clearLot": "খালি করুন",
+      "addItem": "আইটেম যোগ",
+      "editDetails": "তথ্য সম্পাদনা",
+      "deleteLot": "লট মুছুন",
+      "goToCalculator": "ক্যালকুলেটরে যান"
+    },
+    "empty": {
+      "title": "আপনার লট তালিকা খালি",
+      "subtitle": "গোল কাঠ, চেরা কাঠ বা দাঁড়ানো গাছের হিসাব করে লটে যোগ করুন।"
+    },
+    "confirm": {
+      "clearTitle": "বর্তমান লট খালি করবেন?",
+      "clearMessage": "অসংরক্ষিত সব আইটেম তালিকা থেকে মুছে যাবে।",
+      "deleteItemTitle": "আইটেম মুছবেন?",
+      "deleteItemMessage": "এই আইটেমটি মুছে ফেলা হবে এবং মোট হিসাব আপডেট হবে।",
+      "deleteLotTitle": "সংরক্ষিত লট মুছবেন?",
+      "deleteLotMessage": "এই লট এবং এর সব আইটেম স্থায়ীভাবে মুছে যাবে।"
+    },
+    "detail": {
+      "screenTitle": "লটের বিবরণ",
+      "editItemTitle": "আইটেম সম্পাদনা",
+      "addItemTitle": "লটে আইটেম যোগ করুন",
+      "editDetailsTitle": "লটের তথ্য সম্পাদনা",
+      "notFoundTitle": "লট পাওয়া যায়নি",
+      "notFoundSubtitle": "এই লটটি হয়তো মুছে ফেলা হয়েছে।",
+      "taperTag": "টেপার {{value}}",
+      "defaultTitlePrefix": "লট"
+    }
+  },
+  "history": {
+    "searchPlaceholder": "নাম, ক্রেতা বা তারিখ (YYYY-MM-DD) দিয়ে খুঁজুন",
+    "emptyTitle": "এখনও কোনো লট সংরক্ষিত নেই",
+    "emptySubtitle": "সংরক্ষিত লটগুলো এখানে অফলাইনে দেখতে পাবেন।",
+    "noResultsTitle": "কোনো মিল পাওয়া যায়নি",
+    "noResultsSubtitle": "অন্য নাম, ক্রেতা বা তারিখ দিয়ে চেষ্টা করুন।"
+  },
+  "settings": {
+    "sections": {
+      "language": "ভাষা",
+      "theme": "থিম",
+      "units": "ডিফল্ট পরিমাপ একক",
+      "currency": "ডিফল্ট মুদ্রা"
+    },
+    "languages": {
+      "en": "English",
+      "bn": "বাংলা"
+    },
+    "themes": {
+      "system": "সিস্টেম",
+      "light": "লাইট",
+      "dark": "ডার্ক"
+    },
+    "currencies": {
+      "INR": "রুপি (₹)",
+      "BDT": "টাকা (৳)"
+    },
+    "footer": "১০০% অফলাইন। আপনার সব হিসাব ও সেটিংস শুধুমাত্র এই ফোনেই সংরক্ষিত থাকে।"
+  }
+}
