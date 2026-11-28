@@ -49,6 +49,7 @@
       "quantity": "Pieces",
       "trees": "Trees",
       "species": "Wood Species (Optional)",
+      "manageSpecies": "Manage",
       "ratePerCft": "Rate per CFT (Optional)"
     },
     "result": {
@@ -135,7 +136,9 @@
       "language": "Language",
       "theme": "Appearance",
       "units": "Default Measurement Units",
-      "currency": "Default Currency"
+      "currency": "Default Currency",
+      "profile": "Shop & Memo Header",
+      "species": "Wood Species & Rates"
     },
     "languages": {
       "en": "English",
@@ -150,6 +153,74 @@
       "INR": "INR (₹)",
       "BDT": "BDT (৳)"
     },
+    "profile": {
+      "shopName": "Shop / Sawmill Name (Optional)",
+      "shopNamePlaceholder": "e.g. Green Valley Timber Mart",
+      "userName": "Your Name (Prepared By)",
+      "userNamePlaceholder": "Optional name shown on PDF bills",
+      "helper": "Stored only on this device. Printed on exported PDF memos.",
+      "save": "Save Profile",
+      "saved": "Profile saved"
+    },
+    "speciesNav": {
+      "title": "Manage Wood Species & Default Rates",
+      "subtitle": "Add species, mark favorites, or set default CFT rates"
+    },
     "footer": "100% offline. All lots and preferences stay privately on this device."
+  },
+  "species": {
+    "screenTitle": "Wood Species & Rates",
+    "addTitle": "Add Wood Species",
+    "editTitle": "Edit Wood Species",
+    "actions": {
+      "add": "Add Species",
+      "favorite": "Toggle favorite"
+    },
+    "fields": {
+      "nameEn": "English Name",
+      "nameEnPlaceholder": "e.g. Teak / Segun",
+      "nameBn": "Bengali Name",
+      "nameBnPlaceholder": "যেমন: সেগুন",
+      "defaultRate": "Default Rate per CFT",
+      "markFavorite": "Pin as Favorite"
+    },
+    "noDefaultRate": "No default rate",
+    "emptyTitle": "No wood species",
+    "emptySubtitle": "Tap Add Species to create your timber price list.",
+    "confirm": {
+      "deleteTitle": "Delete wood species?",
+      "deleteMessage": "Existing saved lots keep their measurements, with this species name cleared."
+    },
+    "errors": {
+      "required": "Required"
+    }
+  },
+  "pdf": {
+    "actions": {
+      "sharePdf": "Share PDF",
+      "print": "Print",
+      "sharing": "Preparing PDF..."
+    },
+    "dialogTitle": "Share Wood CFT Memo",
+    "memoBadge": "TIMBER VOLUME MEMO",
+    "lotPrefix": "Lot",
+    "dateLabel": "Date",
+    "customerLabel": "Customer",
+    "preparedByLabel": "Prepared By",
+    "columns": {
+      "hash": "#",
+      "item": "Type & Species",
+      "dimensions": "Dimensions",
+      "qty": "Qty",
+      "cft": "CFT",
+      "rate": "Rate",
+      "amount": "Amount"
+    },
+    "notesLabel": "Notes",
+    "footer": "Generated offline by Wood CFT Calculator",
+    "errors": {
+      "sharingUnavailable": "PDF sharing is not available on this device.",
+      "exportFailed": "Could not generate or share PDF. Please try again."
+    }
   }
 }

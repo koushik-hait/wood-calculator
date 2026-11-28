@@ -9,7 +9,7 @@ import {
   useState,
 } from 'react';
 import { useColorScheme } from 'react-native';
-import { getAllSettings, setSetting } from '../db';
+import { deleteSetting, getAllSettings, setSetting } from '../db';
 import type { CurrencyCode, UnitSystem } from '../domain/math';
 import i18n, { type AppLanguage } from '../i18n';
 import { DARK_COLORS, LIGHT_COLORS, type ThemeColors, type ThemePreference } from '../theme';
@@ -20,12 +20,16 @@ export interface SettingsContextValue {
   theme: ThemePreference;
   unitSystem: UnitSystem;
   currencyCode: CurrencyCode;
+  shopName: string;
+  userName: string;
   isDark: boolean;
   colors: ThemeColors;
   setLanguage: (lang: AppLanguage) => Promise<void>;
   setTheme: (theme: ThemePreference) => Promise<void>;
   setUnitSystem: (unit: UnitSystem) => Promise<void>;
   setCurrencyCode: (currency: CurrencyCode) => Promise<void>;
+  setShopName: (name: string) => Promise<void>;
+  setUserName: (name: string) => Promise<void>;
 }
 
 const SettingsContext = createContext<SettingsContextValue | null>(null);
@@ -49,7 +53,7 @@ function parseCurrency(val: string | undefined): CurrencyCode {
   return val === 'BDT' ? 'BDT' : 'INR';
 }
 
-/** Provides persisted app preferences (language, theme, unit system, currency) and resolved theme colors. */
+/** Provides persisted app preferences (language, theme, unit system, currency, shop/user profile) and resolved theme colors. */
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const db = useSQLiteContext();
   const systemScheme = useColorScheme();
@@ -59,6 +63,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<ThemePreference>('system');
   const [unitSystem, setUnitSystemState] = useState<UnitSystem>('imperial');
   const [currencyCode, setCurrencyCodeState] = useState<CurrencyCode>('INR');
+  const [shopName, setShopNameState] = useState<string>('');
+  const [userName, setUserNameState] = useState<string>('');
 
   useEffect(() => {
     let active = true;
@@ -76,6 +82,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         setThemeState(nextTheme);
         setUnitSystemState(nextUnit);
         setCurrencyCodeState(nextCurrency);
+        setShopNameState((all['shop_name'] ?? '').trim());
+        setUserNameState((all['user_name'] ?? '').trim());
         await i18n.changeLanguage(nextLang);
       } catch {
         // Fall back to default in-memory settings if SQLite read fails on startup.
@@ -124,6 +132,33 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     [db],
   );
 
+  const persistProfileField = useCallback(
+    async (
+      key: 'shop_name' | 'user_name',
+      setter: (val: string) => void,
+      raw: string,
+    ) => {
+      const trimmed = raw.trim();
+      setter(trimmed);
+      if (trimmed.length === 0) {
+        await deleteSetting(db, key);
+      } else {
+        await setSetting(db, key, trimmed);
+      }
+    },
+    [db],
+  );
+
+  const setShopName = useCallback(
+    (name: string) => persistProfileField('shop_name', setShopNameState, name),
+    [persistProfileField],
+  );
+
+  const setUserName = useCallback(
+    (name: string) => persistProfileField('user_name', setUserNameState, name),
+    [persistProfileField],
+  );
+
   const isDark = theme === 'dark' || (theme === 'system' && systemScheme === 'dark');
   const colors = isDark ? DARK_COLORS : LIGHT_COLORS;
 
@@ -134,12 +169,16 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       theme,
       unitSystem,
       currencyCode,
+      shopName,
+      userName,
       isDark,
       colors,
       setLanguage,
       setTheme,
       setUnitSystem,
       setCurrencyCode,
+      setShopName,
+      setUserName,
     }),
     [
       hydrated,
@@ -147,12 +186,16 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       theme,
       unitSystem,
       currencyCode,
+      shopName,
+      userName,
       isDark,
       colors,
       setLanguage,
       setTheme,
       setUnitSystem,
       setCurrencyCode,
+      setShopName,
+      setUserName,
     ],
   );
 
