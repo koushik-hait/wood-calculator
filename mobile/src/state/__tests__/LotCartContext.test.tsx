@@ -4,8 +4,6 @@ import type { SQLiteExecutor } from '../../db';
 import { formatCft } from '../../domain/math';
 import { LotCartProvider, useLotCart } from '../LotCartContext';
 
-jest.setTimeout(15000);
-
 const mockGetSetting = jest.fn<Promise<string | null>, [SQLiteExecutor, string]>();
 const mockSetSetting = jest.fn<Promise<void>, [SQLiteExecutor, string, string]>();
 const mockDeleteSetting = jest.fn<Promise<boolean>, [SQLiteExecutor, string]>();

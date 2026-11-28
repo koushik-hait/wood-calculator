@@ -6,8 +6,6 @@ import { LIGHT_COLORS } from '../../../theme';
 import { EditLotMetadataModal } from '../EditLotMetadataModal';
 import { LotHistoryCard } from '../LotHistoryCard';
 
-jest.setTimeout(15000);
-
 const SAMPLE_LOT: LotRecord = {
   id: 7,
   title: 'Yard Purchase #7',

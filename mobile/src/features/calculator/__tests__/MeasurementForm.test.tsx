@@ -5,8 +5,6 @@ import i18n from '../../../i18n';
 import { LIGHT_COLORS } from '../../../theme';
 import { MeasurementForm } from '../MeasurementForm';
 
-jest.setTimeout(15000);
-
 const MOCK_SPECIES: WoodSpecies[] = [
   { id: 1, nameEn: 'Segun', nameBn: 'সেগুন', defaultRatePerCft: 1200, isFavorite: true },
   { id: 2, nameEn: 'Mahogany', nameBn: 'মেহগনি', defaultRatePerCft: 0, isFavorite: false },
