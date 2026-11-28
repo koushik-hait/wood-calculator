@@ -74,7 +74,7 @@ export function LotItemRow({
           </View>
           {speciesName ? (
             <View style={[styles.badge, { backgroundColor: colors.secondary }]}>
-              <Text style={[styles.badgeText, { color: '#FFFFFF' }]}>{speciesName}</Text>
+              <Text style={[styles.badgeText, { color: colors.secondaryText }]}>{speciesName}</Text>
             </View>
           ) : null}
         </View>

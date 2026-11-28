@@ -33,9 +33,11 @@ export default function CalculatorScreen() {
   useFocusEffect(
     useCallback(() => {
       let active = true;
-      void listSpecies(db).then((rows) => {
-        if (active) setSpeciesList(rows);
-      });
+      void listSpecies(db)
+        .then((rows) => {
+          if (active) setSpeciesList(rows);
+        })
+        .catch(() => {});
       return () => {
         active = false;
       };
@@ -68,7 +70,9 @@ export default function CalculatorScreen() {
                   unitSystem === 'imperial' ? t('units.imperial') : t('units.metric')
                 }
                 onPress={() =>
-                  void setUnitSystem(unitSystem === 'imperial' ? 'metric' : 'imperial')
+                  void setUnitSystem(unitSystem === 'imperial' ? 'metric' : 'imperial').catch(
+                    () => {},
+                  )
                 }
                 style={[
                   styles.quickPill,
@@ -82,7 +86,7 @@ export default function CalculatorScreen() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={language === 'en' ? 'Switch to Bengali' : 'Switch to English'}
-                onPress={() => void setLanguage(language === 'en' ? 'bn' : 'en')}
+                onPress={() => void setLanguage(language === 'en' ? 'bn' : 'en').catch(() => {})}
                 style={[
                   styles.quickPill,
                   { backgroundColor: colors.primary, borderColor: colors.primary },

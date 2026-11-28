@@ -2,7 +2,8 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { RADIUS, SPACING, type ThemeColors } from '../theme';
 
 interface NumericFieldProps {
-  label: string;
+  label?: string;
+  accessibilityLabel?: string;
   value: string;
   onChangeText: (text: string) => void;
   onBlur?: () => void;
@@ -17,6 +18,7 @@ interface NumericFieldProps {
 /** Labeled numeric text input with optional unit suffix and inline validation error message. */
 export function NumericField({
   label,
+  accessibilityLabel,
   value,
   onChangeText,
   onBlur,
@@ -29,7 +31,7 @@ export function NumericField({
 }: NumericFieldProps) {
   return (
     <View style={styles.wrapper}>
-      <Text style={[styles.label, { color: colors.textMuted }]}>{label}</Text>
+      {label ? <Text style={[styles.label, { color: colors.textMuted }]}>{label}</Text> : null}
       <View
         style={[
           styles.inputRow,
@@ -48,7 +50,7 @@ export function NumericField({
           placeholderTextColor={colors.textMuted}
           keyboardType={keyboardType}
           returnKeyType="done"
-          accessibilityLabel={label}
+          accessibilityLabel={accessibilityLabel ?? label ?? placeholder}
           style={[styles.input, { color: colors.text }]}
         />
         {unit ? <Text style={[styles.unit, { color: colors.textMuted }]}>{unit}</Text> : null}

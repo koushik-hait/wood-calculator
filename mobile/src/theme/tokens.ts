@@ -9,6 +9,7 @@ export interface ThemeColors {
   primary: string;
   primaryText: string;
   secondary: string;
+  secondaryText: string;
   text: string;
   textMuted: string;
   border: string;
@@ -24,6 +25,7 @@ export const LIGHT_COLORS: ThemeColors = {
   primary: '#1B5E20',
   primaryText: '#FFFFFF',
   secondary: '#9C5A1A',
+  secondaryText: '#FFFFFF',
   text: '#1A1C19',
   textMuted: '#5C615A',
   border: '#DDD8CE',
@@ -39,6 +41,7 @@ export const DARK_COLORS: ThemeColors = {
   primary: '#66BB6A',
   primaryText: '#0B1A0D',
   secondary: '#E09F3E',
+  secondaryText: '#0B1A0D',
   text: '#F2F4F0',
   textMuted: '#A4ABA2',
   border: '#2E352E',

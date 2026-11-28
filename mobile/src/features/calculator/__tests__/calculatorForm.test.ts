@@ -174,4 +174,40 @@ describe('features/calculator/calculatorForm', () => {
       ),
     ).toBe('3.05 m × 101.6 cm (Taper 0.85)');
   });
+
+  it('round-trips minimum-bound metric round_log and sawn_timber items cleanly inside CALC_BOUNDS', () => {
+    const minRoundLog = {
+      calcType: 'round_log' as const,
+      unitSystem: 'metric' as const,
+      lengthFt: 0.5,
+      girthIn: 3,
+      quantity: 1,
+      ratePerCft: 0,
+      inputSource: 'manual' as const,
+    };
+
+    const roundLogDraft = lotItemToFormDraft(minRoundLog);
+    expect(roundLogDraft.lengthMajor).toBe('0.1524');
+    expect(roundLogDraft.girthMinor).toBe('7.62');
+    const roundLogEval = evaluateMeasurementForm(roundLogDraft);
+    expect(roundLogEval.valid).toBe(true);
+
+    const minSawnTimber = {
+      calcType: 'sawn_timber' as const,
+      unitSystem: 'metric' as const,
+      lengthFt: 0.5,
+      widthIn: 0.25,
+      thicknessIn: 0.25,
+      quantity: 1,
+      ratePerCft: 0,
+      inputSource: 'manual' as const,
+    };
+
+    const sawnDraft = lotItemToFormDraft(minSawnTimber);
+    expect(sawnDraft.lengthMajor).toBe('0.1524');
+    expect(sawnDraft.widthInput).toBe('0.635');
+    expect(sawnDraft.thicknessInput).toBe('0.635');
+    const sawnEval = evaluateMeasurementForm(sawnDraft);
+    expect(sawnEval.valid).toBe(true);
+  });
 });

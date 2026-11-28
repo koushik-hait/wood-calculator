@@ -127,14 +127,14 @@ export function createEmptyMeasurementDraft(
 export function lotItemToFormDraft(item: LotItemInput | LotItemRecord): MeasurementFormDraft {
   const isMetric = item.unitSystem === 'metric';
   const lengthMajor = isMetric
-    ? formatCleanNumber(feetToMeters(item.lengthFt), 3)
+    ? formatCleanNumber(feetToMeters(item.lengthFt), 4)
     : formatCleanNumber(item.lengthFt, 2);
 
   const formatOptionalInchField = (value: number | null | undefined): string => {
     if (value === null || value === undefined) {
       return '';
     }
-    return isMetric ? formatCleanNumber(inchesToCm(value), 1) : formatCleanNumber(value, 2);
+    return isMetric ? formatCleanNumber(inchesToCm(value), 3) : formatCleanNumber(value, 2);
   };
 
   const taper =

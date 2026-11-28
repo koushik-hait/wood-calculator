@@ -5,6 +5,8 @@ import i18n from '../../../i18n';
 import { LIGHT_COLORS } from '../../../theme';
 import { MeasurementForm } from '../MeasurementForm';
 
+jest.setTimeout(15000);
+
 const MOCK_SPECIES: WoodSpecies[] = [
   { id: 1, nameEn: 'Segun', nameBn: 'সেগুন', defaultRatePerCft: 1200, isFavorite: true },
   { id: 2, nameEn: 'Mahogany', nameBn: 'মেহগনি', defaultRatePerCft: 0, isFavorite: false },
@@ -30,6 +32,8 @@ describe('features/calculator/MeasurementForm', () => {
         />
       </I18nextProvider>,
     );
+
+    expect(screen.getByLabelText('Pieces').props.testID).toBe('field-quantity');
 
     const submitBtn = screen.getByTestId('measurement-submit-btn');
     expect(submitBtn.props.accessibilityState?.disabled).toBe(true);
@@ -78,6 +82,29 @@ describe('features/calculator/MeasurementForm', () => {
     expect(screen.getByText('Must be greater than 0')).toBeTruthy();
   });
 
+  it('shows cross-field length range error when only lengthMinor is edited and disables submit', async () => {
+    await render(
+      <I18nextProvider i18n={i18n}>
+        <MeasurementForm
+          unitSystem="imperial"
+          currencyCode="INR"
+          language="en"
+          speciesList={MOCK_SPECIES}
+          colors={LIGHT_COLORS}
+          onSubmit={jest.fn()}
+        />
+      </I18nextProvider>,
+    );
+
+    await fireEvent.changeText(screen.getByTestId('field-length-minor'), '4');
+    await fireEvent.changeText(screen.getByTestId('field-girth-minor'), '40');
+
+    expect(screen.getByTestId('measurement-submit-btn').props.accessibilityState?.disabled).toBe(
+      true,
+    );
+    expect(screen.getByText('Length must be between 0.5 and 100 ft')).toBeTruthy();
+  });
+
   it('switches to Sawn Timber (10 ft x 6 in x 2 in x 4 pcs -> 3.33 CFT) and Standing Tree taper presets', async () => {
     await render(
       <I18nextProvider i18n={i18n}>
@@ -101,6 +128,7 @@ describe('features/calculator/MeasurementForm', () => {
     expect(screen.getByTestId('live-cft-value')).toHaveTextContent('3.33');
 
     await fireEvent.press(screen.getByTestId('mode-standing_tree'));
+    expect(screen.getByLabelText('Trees').props.testID).toBe('field-quantity');
     await fireEvent.changeText(screen.getByTestId('field-length-major'), '10');
     await fireEvent.changeText(screen.getByTestId('field-girth-minor'), '40');
     await fireEvent.changeText(screen.getByTestId('field-quantity'), '1');

@@ -47,7 +47,7 @@ export function SpeciesPicker({
           <Text
             style={[
               styles.chipText,
-              { color: selectedSpeciesId === null ? '#FFFFFF' : colors.text },
+              { color: selectedSpeciesId === null ? colors.secondaryText : colors.text },
             ]}
           >
             {t('common.none')}
@@ -71,7 +71,7 @@ export function SpeciesPicker({
                 },
               ]}
             >
-              <Text style={[styles.chipText, { color: active ? '#FFFFFF' : colors.text }]}>
+              <Text style={[styles.chipText, { color: active ? colors.secondaryText : colors.text }]}>
                 {displayName}
               </Text>
             </Pressable>

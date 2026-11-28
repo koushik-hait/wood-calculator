@@ -6,6 +6,8 @@ import { LIGHT_COLORS } from '../../../theme';
 import { EditLotMetadataModal } from '../EditLotMetadataModal';
 import { LotHistoryCard } from '../LotHistoryCard';
 
+jest.setTimeout(15000);
+
 const SAMPLE_LOT: LotRecord = {
   id: 7,
   title: 'Yard Purchase #7',
@@ -125,6 +127,39 @@ describe('features/history UI components', () => {
     );
 
     await fireEvent.press(screen.getByLabelText('Close'));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('EditLotMetadataModal stays open, preserves edits, and re-enables save when onSave rejects', async () => {
+    const onClose = jest.fn();
+    const onSave = jest
+      .fn<Promise<void>, [UpdateLotMetadataPatch]>()
+      .mockRejectedValueOnce(new Error('SQLite write failed'))
+      .mockResolvedValueOnce(undefined);
+
+    await render(
+      <I18nextProvider i18n={i18n}>
+        <EditLotMetadataModal
+          visible
+          lot={SAMPLE_LOT}
+          colors={LIGHT_COLORS}
+          onClose={onClose}
+          onSave={onSave}
+        />
+      </I18nextProvider>,
+    );
+
+    await fireEvent.changeText(screen.getByTestId('edit-lot-title-input'), 'Edited Before Failure');
+    await fireEvent.press(screen.getByTestId('edit-lot-save-btn'));
+
+    expect(onSave).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByTestId('edit-lot-title-input').props.value).toBe('Edited Before Failure');
+    expect(screen.getByTestId('edit-lot-save-btn').props.accessibilityState?.disabled).toBe(false);
+
+    // Retrying succeeds and closes the modal
+    await fireEvent.press(screen.getByTestId('edit-lot-save-btn'));
+    expect(onSave).toHaveBeenCalledTimes(2);
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

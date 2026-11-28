@@ -110,8 +110,9 @@ export default function LotDetailScreen() {
     try {
       await updateLotMetadata(db, lot.id, patch);
       await loadData();
-    } catch {
+    } catch (err) {
       Alert.alert(t('common.errorTitle'), t('common.unexpectedError'));
+      throw err;
     }
   };
 

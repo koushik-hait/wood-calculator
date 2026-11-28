@@ -233,7 +233,7 @@ export default function LotScreen() {
                 <Text
                   style={[
                     styles.applyBtnText,
-                    { color: canApplyBulkRate ? '#FFFFFF' : colors.textMuted },
+                    { color: canApplyBulkRate ? colors.secondaryText : colors.textMuted },
                   ]}
                 >
                   {t('common.apply')}

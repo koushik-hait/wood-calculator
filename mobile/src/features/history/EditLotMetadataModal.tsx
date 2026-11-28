@@ -60,6 +60,8 @@ export function EditLotMetadataModal({
         currencyCode,
       });
       onClose();
+    } catch {
+      // Parent handles error reporting; keep modal open to preserve user edits.
     } finally {
       setSaving(false);
     }

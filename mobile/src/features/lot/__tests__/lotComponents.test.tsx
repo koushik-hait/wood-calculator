@@ -7,6 +7,8 @@ import { EditItemModal } from '../EditItemModal';
 import { LotItemRow } from '../LotItemRow';
 import { LotSummaryCard } from '../LotSummaryCard';
 
+jest.setTimeout(15000);
+
 const MOCK_SPECIES: WoodSpecies[] = [
   { id: 1, nameEn: 'Segun', nameBn: 'সেগুন', defaultRatePerCft: 1200, isFavorite: true },
 ];

@@ -80,8 +80,14 @@ export function MeasurementForm({
     if (evaluation.valid) return undefined;
     const descriptor = evaluation.fieldErrors[field];
     if (!descriptor) return undefined;
-    const rawValue = draft[field];
-    const shouldShow = Boolean(touched[field]) || rawValue.trim().length > 0;
+    let shouldShow = Boolean(touched[field]) || draft[field].trim().length > 0;
+    if (field === 'lengthMajor') {
+      shouldShow =
+        shouldShow || Boolean(touched.lengthMinor) || draft.lengthMinor.trim().length > 0;
+    } else if (field === 'girthMinor') {
+      shouldShow =
+        shouldShow || Boolean(touched.girthMajor) || draft.girthMajor.trim().length > 0;
+    }
     if (!shouldShow) return undefined;
     return descriptor.params ? t(descriptor.key, descriptor.params) : t(descriptor.key);
   };
@@ -286,7 +292,7 @@ export function MeasurementForm({
                     <Text
                       style={[
                         styles.presetText,
-                        { color: active ? '#FFFFFF' : colors.text },
+                        { color: active ? colors.secondaryText : colors.text },
                       ]}
                     >
                       {preset}
@@ -321,7 +327,11 @@ export function MeasurementForm({
               <View style={styles.qtyInputWrap}>
                 <NumericField
                   testID="field-quantity"
-                  label=""
+                  accessibilityLabel={
+                    draft.calcType === 'standing_tree'
+                      ? t('calc.fields.trees')
+                      : t('calc.fields.quantity')
+                  }
                   value={draft.quantity}
                   onChangeText={(v) => updateField('quantity', v)}
                   onBlur={() => setTouched((prev) => ({ ...prev, quantity: true }))}
@@ -469,7 +479,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 18,
   },
   stepBtnText: {
     fontSize: 20,
