@@ -10,6 +10,7 @@ interface SpeciesPickerProps {
   language: AppLanguage;
   colors: ThemeColors;
   onSelect: (species: WoodSpecies | null) => void;
+  onManagePress?: () => void;
 }
 
 /** Horizontal chip selector for optional wood species selection. */
@@ -19,12 +20,28 @@ export function SpeciesPicker({
   language,
   colors,
   onSelect,
+  onManagePress,
 }: SpeciesPickerProps) {
   const { t } = useTranslation();
 
   return (
     <View style={styles.container}>
-      <Text style={[styles.label, { color: colors.textMuted }]}>{t('calc.fields.species')}</Text>
+      <View style={styles.headerRow}>
+        <Text style={[styles.label, { color: colors.textMuted }]}>{t('calc.fields.species')}</Text>
+        {onManagePress ? (
+          <Pressable
+            testID="species-manage-link"
+            accessibilityRole="button"
+            accessibilityLabel={t('calc.fields.manageSpecies')}
+            hitSlop={8}
+            onPress={onManagePress}
+          >
+            <Text style={[styles.manageLink, { color: colors.primary }]}>
+              {t('calc.fields.manageSpecies')}
+            </Text>
+          </Pressable>
+        ) : null}
+      </View>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -86,10 +103,19 @@ const styles = StyleSheet.create({
   container: {
     marginTop: SPACING.xs,
   },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: SPACING.xs,
+  },
   label: {
     fontSize: 12,
     fontWeight: '600',
-    marginBottom: SPACING.xs,
+  },
+  manageLink: {
+    fontSize: 12,
+    fontWeight: '700',
   },
   row: {
     gap: SPACING.sm,

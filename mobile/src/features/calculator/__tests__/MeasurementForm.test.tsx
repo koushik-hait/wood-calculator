@@ -155,4 +155,40 @@ describe('features/calculator/MeasurementForm', () => {
     expect(screen.getByText('সেগুন')).toBeTruthy();
     expect(screen.getByText('লটে যোগ করুন')).toBeTruthy();
   });
+
+  it('renders the Manage species link only when onManageSpecies is provided and invokes it', async () => {
+    const onManageSpecies = jest.fn();
+
+    const { rerender } = await render(
+      <I18nextProvider i18n={i18n}>
+        <MeasurementForm
+          unitSystem="imperial"
+          currencyCode="INR"
+          language="en"
+          speciesList={MOCK_SPECIES}
+          colors={LIGHT_COLORS}
+          onSubmit={jest.fn()}
+        />
+      </I18nextProvider>,
+    );
+
+    expect(screen.queryByTestId('species-manage-link')).toBeNull();
+
+    await rerender(
+      <I18nextProvider i18n={i18n}>
+        <MeasurementForm
+          unitSystem="imperial"
+          currencyCode="INR"
+          language="en"
+          speciesList={MOCK_SPECIES}
+          colors={LIGHT_COLORS}
+          onManageSpecies={onManageSpecies}
+          onSubmit={jest.fn()}
+        />
+      </I18nextProvider>,
+    );
+
+    await fireEvent.press(screen.getByTestId('species-manage-link'));
+    expect(onManageSpecies).toHaveBeenCalledTimes(1);
+  });
 });

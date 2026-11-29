@@ -29,6 +29,7 @@ interface MeasurementFormProps {
   initialItem?: LotItemInput | LotItemRecord;
   submitLabel?: string;
   resetDimensionsAfterSubmit?: boolean;
+  onManageSpecies?: () => void;
   onSubmit: (item: LotItemInput) => void;
 }
 
@@ -42,6 +43,7 @@ export function MeasurementForm({
   initialItem,
   submitLabel,
   resetDimensionsAfterSubmit = false,
+  onManageSpecies,
   onSubmit,
 }: MeasurementFormProps) {
   const { t } = useTranslation();
@@ -374,6 +376,7 @@ export function MeasurementForm({
           language={language}
           colors={colors}
           onSelect={handleSelectSpecies}
+          onManagePress={onManageSpecies}
         />
       </View>
 

@@ -131,6 +131,7 @@ export default function CalculatorScreen() {
             speciesList={speciesList}
             colors={colors}
             resetDimensionsAfterSubmit
+            onManageSpecies={() => router.push('/species')}
             onSubmit={handleAddToLot}
           />
         </ScrollView>

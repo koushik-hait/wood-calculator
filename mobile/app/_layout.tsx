@@ -26,6 +26,10 @@ function RootNavigator() {
           name="lot/[id]"
           options={{ title: t('lot.detail.screenTitle') }}
         />
+        <Stack.Screen
+          name="species"
+          options={{ title: t('species.screenTitle') }}
+        />
       </Stack>
     </>
   );
