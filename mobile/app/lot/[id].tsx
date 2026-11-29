@@ -1,3 +1,4 @@
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -22,17 +23,22 @@ import { EditLotMetadataModal } from '@/src/features/history/EditLotMetadataModa
 import { EditItemModal } from '@/src/features/lot/EditItemModal';
 import { LotItemRow } from '@/src/features/lot/LotItemRow';
 import { LotSummaryCard } from '@/src/features/lot/LotSummaryCard';
+import {
+  PdfSharingUnavailableError,
+  printLotMemo,
+  shareLotPdf,
+} from '@/src/features/pdf/pdfExport';
 import { useSettings } from '@/src/state/SettingsContext';
 import { RADIUS, SPACING } from '@/src/theme';
 
-/** Saved lot detail & edit screen supporting metadata edits, item CRUD, and lot deletion. */
+/** Saved lot detail & edit screen supporting metadata edits, item CRUD, PDF export/print, and lot deletion. */
 export default function LotDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const lotId = Number(id);
   const { t } = useTranslation();
   const router = useRouter();
   const db = useSQLiteContext();
-  const { language, unitSystem, colors } = useSettings();
+  const { language, unitSystem, shopName, userName, colors } = useSettings();
 
   const [lot, setLot] = useState<LotWithItems | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -40,6 +46,7 @@ export default function LotDetailScreen() {
   const [editingItem, setEditingItem] = useState<LotItemRecord | null>(null);
   const [addingItem, setAddingItem] = useState(false);
   const [editingMeta, setEditingMeta] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   const mountedRef = useRef(true);
   const requestIdRef = useRef(0);
@@ -179,6 +186,39 @@ export default function LotDetailScreen() {
     ]);
   };
 
+  const runPdfExport = async (action: (activeLot: LotWithItems) => Promise<unknown>) => {
+    if (!lot || lot.items.length === 0 || exporting) return;
+    setExporting(true);
+    try {
+      await action(lot);
+    } catch (err) {
+      if (err instanceof PdfSharingUnavailableError) {
+        Alert.alert(t('common.errorTitle'), t('pdf.errors.sharingUnavailable'));
+      } else {
+        Alert.alert(t('common.errorTitle'), t('pdf.errors.exportFailed'));
+      }
+    } finally {
+      if (mountedRef.current) {
+        setExporting(false);
+      }
+    }
+  };
+
+  const handleSharePdf = () => {
+    void runPdfExport((activeLot) =>
+      shareLotPdf(
+        { lot: activeLot, speciesMap, language, shopName, userName },
+        t('pdf.dialogTitle'),
+      ),
+    );
+  };
+
+  const handlePrintMemo = () => {
+    void runPdfExport((activeLot) =>
+      printLotMemo({ lot: activeLot, speciesMap, language, shopName, userName }),
+    );
+  };
+
   if (loaded && !lot) {
     return (
       <View style={[styles.emptyContainer, { backgroundColor: colors.background }]}>
@@ -195,6 +235,10 @@ export default function LotDetailScreen() {
   if (!lot) {
     return <View style={[styles.screen, { backgroundColor: colors.background }]} />;
   }
+
+  const exportDisabled = lot.items.length === 0 || exporting;
+  const shareLabel = exporting ? t('pdf.actions.sharing') : t('pdf.actions.sharePdf');
+  const printLabel = t('pdf.actions.print');
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -228,6 +272,52 @@ export default function LotDetailScreen() {
           {lot.notes ? (
             <Text style={[styles.notes, { color: colors.textMuted }]}>{lot.notes}</Text>
           ) : null}
+        </View>
+
+        <View style={styles.exportRow}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={shareLabel}
+            accessibilityState={{ disabled: exportDisabled }}
+            disabled={exportDisabled}
+            onPress={handleSharePdf}
+            style={[
+              styles.exportBtn,
+              { backgroundColor: colors.secondary },
+              exportDisabled && styles.exportBtnDisabled,
+            ]}
+          >
+            <MaterialCommunityIcons
+              name="share-variant"
+              size={20}
+              color={colors.secondaryText}
+            />
+            <Text
+              numberOfLines={1}
+              style={[styles.exportBtnText, { color: colors.secondaryText }]}
+            >
+              {shareLabel}
+            </Text>
+          </Pressable>
+
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={printLabel}
+            accessibilityState={{ disabled: exportDisabled }}
+            disabled={exportDisabled}
+            onPress={handlePrintMemo}
+            style={[
+              styles.exportBtn,
+              styles.printBtn,
+              { backgroundColor: colors.surface, borderColor: colors.border },
+              exportDisabled && styles.exportBtnDisabled,
+            ]}
+          >
+            <MaterialCommunityIcons name="printer-outline" size={20} color={colors.text} />
+            <Text numberOfLines={1} style={[styles.exportBtnText, { color: colors.text }]}>
+              {printLabel}
+            </Text>
+          </Pressable>
         </View>
 
         <View style={styles.itemsList}>
@@ -372,6 +462,31 @@ const styles = StyleSheet.create({
   notes: {
     fontSize: 14,
     lineHeight: 20,
+  },
+  exportRow: {
+    flexDirection: 'row',
+    gap: SPACING.sm,
+  },
+  exportBtn: {
+    flex: 1,
+    minHeight: 48,
+    borderRadius: RADIUS.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: SPACING.xs,
+    paddingHorizontal: SPACING.md,
+  },
+  printBtn: {
+    borderWidth: 1,
+  },
+  exportBtnDisabled: {
+    opacity: 0.5,
+  },
+  exportBtnText: {
+    fontSize: 15,
+    fontWeight: '700',
+    flexShrink: 1,
   },
   itemsList: {
     gap: SPACING.sm,
