@@ -14,12 +14,12 @@ export async function shareLotPdf(
   params: LotPdfTemplateParams,
   dialogTitle: string,
 ): Promise<string> {
-  const html = buildLotPdfHtml(params);
-  const { uri } = await Print.printToFileAsync({ html });
   const available = await Sharing.isAvailableAsync();
   if (!available) {
     throw new PdfSharingUnavailableError();
   }
+  const html = buildLotPdfHtml(params);
+  const { uri } = await Print.printToFileAsync({ html, width: 595, height: 842 });
   await Sharing.shareAsync(uri, {
     mimeType: 'application/pdf',
     UTI: '.pdf',

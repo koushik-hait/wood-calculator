@@ -59,4 +59,47 @@ describe('state/SettingsContext profile fields', () => {
     expect(mockSetSetting).toHaveBeenCalledWith(fakeDb, 'shop_name', 'Green Sawmill');
     expect(mockDeleteSetting).toHaveBeenCalledWith(fakeDb, 'user_name');
   });
+
+  it('hydrates absent shop_name and user_name to empty strings', async () => {
+    mockGetAllSettings.mockResolvedValue({
+      language: 'en',
+      theme: 'system',
+    });
+
+    const { result } = await renderHook(() => useSettings(), { wrapper });
+
+    await waitFor(() => {
+      expect(result.current.hydrated).toBe(true);
+    });
+
+    expect(result.current.shopName).toBe('');
+    expect(result.current.userName).toBe('');
+  });
+
+  it('leaves shopName and userName unchanged when setSetting or deleteSetting rejects', async () => {
+    mockGetAllSettings.mockResolvedValue({
+      shop_name: 'Old Sawmill',
+      user_name: 'Old Owner',
+    });
+
+    const { result } = await renderHook(() => useSettings(), { wrapper });
+
+    await waitFor(() => {
+      expect(result.current.hydrated).toBe(true);
+    });
+
+    mockSetSetting.mockRejectedValueOnce(new Error('SQLite write failed'));
+    await act(async () => {
+      await expect(result.current.setShopName('New Sawmill')).rejects.toThrow(
+        'SQLite write failed',
+      );
+    });
+    expect(result.current.shopName).toBe('Old Sawmill');
+
+    mockDeleteSetting.mockRejectedValueOnce(new Error('SQLite delete failed'));
+    await act(async () => {
+      await expect(result.current.setUserName('   ')).rejects.toThrow('SQLite delete failed');
+    });
+    expect(result.current.userName).toBe('Old Owner');
+  });
 });

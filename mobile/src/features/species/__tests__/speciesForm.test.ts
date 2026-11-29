@@ -87,4 +87,17 @@ describe('features/species/speciesForm', () => {
     });
     expect(zeroDraft.defaultRatePerCft).toBe('');
   });
+
+  it('normalizes -0 default rate to positive 0', () => {
+    const res = validateSpeciesForm({
+      nameEn: 'Teak',
+      nameBn: 'সেগুন',
+      defaultRatePerCft: '-0',
+      isFavorite: false,
+    });
+    expect(res.valid).toBe(true);
+    if (res.valid) {
+      expect(Object.is(res.value.defaultRatePerCft, 0)).toBe(true);
+    }
+  });
 });

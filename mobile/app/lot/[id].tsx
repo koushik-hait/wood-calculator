@@ -46,9 +46,10 @@ export default function LotDetailScreen() {
   const [editingItem, setEditingItem] = useState<LotItemRecord | null>(null);
   const [addingItem, setAddingItem] = useState(false);
   const [editingMeta, setEditingMeta] = useState(false);
-  const [exporting, setExporting] = useState(false);
+  const [exportAction, setExportAction] = useState<'share' | 'print' | null>(null);
 
   const mountedRef = useRef(true);
+  const exportingRef = useRef(false);
   const requestIdRef = useRef(0);
 
   useEffect(() => {
@@ -186,26 +187,33 @@ export default function LotDetailScreen() {
     ]);
   };
 
-  const runPdfExport = async (action: (activeLot: LotWithItems) => Promise<unknown>) => {
-    if (!lot || lot.items.length === 0 || exporting) return;
-    setExporting(true);
+  const runPdfExport = async (
+    kind: 'share' | 'print',
+    action: (activeLot: LotWithItems) => Promise<unknown>,
+  ) => {
+    if (!lot || lot.items.length === 0 || exportingRef.current) return;
+    exportingRef.current = true;
+    setExportAction(kind);
     try {
       await action(lot);
     } catch (err) {
-      if (err instanceof PdfSharingUnavailableError) {
-        Alert.alert(t('common.errorTitle'), t('pdf.errors.sharingUnavailable'));
-      } else {
-        Alert.alert(t('common.errorTitle'), t('pdf.errors.exportFailed'));
+      if (mountedRef.current) {
+        if (err instanceof PdfSharingUnavailableError) {
+          Alert.alert(t('common.errorTitle'), t('pdf.errors.sharingUnavailable'));
+        } else {
+          Alert.alert(t('common.errorTitle'), t('pdf.errors.exportFailed'));
+        }
       }
     } finally {
+      exportingRef.current = false;
       if (mountedRef.current) {
-        setExporting(false);
+        setExportAction(null);
       }
     }
   };
 
   const handleSharePdf = () => {
-    void runPdfExport((activeLot) =>
+    void runPdfExport('share', (activeLot) =>
       shareLotPdf(
         { lot: activeLot, speciesMap, language, shopName, userName },
         t('pdf.dialogTitle'),
@@ -214,7 +222,7 @@ export default function LotDetailScreen() {
   };
 
   const handlePrintMemo = () => {
-    void runPdfExport((activeLot) =>
+    void runPdfExport('print', (activeLot) =>
       printLotMemo({ lot: activeLot, speciesMap, language, shopName, userName }),
     );
   };
@@ -236,8 +244,9 @@ export default function LotDetailScreen() {
     return <View style={[styles.screen, { backgroundColor: colors.background }]} />;
   }
 
-  const exportDisabled = lot.items.length === 0 || exporting;
-  const shareLabel = exporting ? t('pdf.actions.sharing') : t('pdf.actions.sharePdf');
+  const exportDisabled = lot.items.length === 0 || exportAction !== null;
+  const shareLabel =
+    exportAction === 'share' ? t('pdf.actions.sharing') : t('pdf.actions.sharePdf');
   const printLabel = t('pdf.actions.print');
 
   return (
@@ -294,6 +303,8 @@ export default function LotDetailScreen() {
             />
             <Text
               numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.85}
               style={[styles.exportBtnText, { color: colors.secondaryText }]}
             >
               {shareLabel}
@@ -314,7 +325,12 @@ export default function LotDetailScreen() {
             ]}
           >
             <MaterialCommunityIcons name="printer-outline" size={20} color={colors.text} />
-            <Text numberOfLines={1} style={[styles.exportBtnText, { color: colors.text }]}>
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.85}
+              style={[styles.exportBtnText, { color: colors.text }]}
+            >
               {printLabel}
             </Text>
           </Pressable>

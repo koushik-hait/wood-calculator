@@ -98,6 +98,12 @@ describe('features/pdf/lotPdfTemplate', () => {
     expect(html).toContain('10.28');
     expect(html).toContain('0.291');
     expect(html).toContain('10944.44');
+
+    // A4 pagination and overflow CSS rules
+    expect(html).toContain('table-header-group');
+    expect(html).toContain('break-inside: avoid');
+    expect(html).toContain('overflow-wrap: anywhere');
+    expect(html).toContain('white-space: pre-wrap');
   });
 
   it('renders Bengali labels and species names when language is bn', () => {

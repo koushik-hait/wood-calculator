@@ -120,6 +120,10 @@ export function buildLotPdfHtml({
       align-items: flex-start;
       gap: 16px;
     }
+    .header > div {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
     .shop-name {
       font-size: 20px;
       font-weight: 800;
@@ -140,11 +144,15 @@ export function buildLotPdfHtml({
     .meta-right {
       text-align: right;
       font-size: 12px;
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
     .lot-title {
       font-size: 16px;
       font-weight: 700;
       margin: 0 0 6px 0;
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
     .meta-line {
       color: #454943;
@@ -184,6 +192,13 @@ export function buildLotPdfHtml({
       border-collapse: collapse;
       margin-bottom: 14px;
     }
+    thead {
+      display: table-header-group;
+    }
+    tr {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
     th {
       background: #EFECE4;
       color: #1A1C19;
@@ -202,6 +217,8 @@ export function buildLotPdfHtml({
       padding: 7px 6px;
       border-bottom: 1px solid #E5E1D8;
       vertical-align: top;
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
     .item-type {
       font-weight: 700;
@@ -224,6 +241,9 @@ export function buildLotPdfHtml({
       padding: 8px 10px;
       margin-bottom: 16px;
       font-size: 11px;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
     }
     .footer {
       border-top: 1px solid #DDD8CE;

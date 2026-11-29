@@ -12,6 +12,7 @@ import {
   createLotWithItems,
   deleteSetting,
   getSetting,
+  listSpecies,
   type LotItemInput,
   LotValidationError,
   type LotWithItems,
@@ -191,6 +192,14 @@ export function LotCartProvider({ children }: { children: ReactNode }) {
   const saveLot = useCallback(
     async (currencyCode: CurrencyCode, defaultTitlePrefix: string): Promise<LotWithItems> => {
       const title = draft.title.trim() || buildDefaultLotTitle(defaultTitlePrefix);
+      const validSpeciesIds = new Set((await listSpecies(db)).map((s) => s.id));
+      const sanitizedItems = draft.items.map((item) => ({
+        ...item.input,
+        woodSpeciesId:
+          item.input.woodSpeciesId != null && validSpeciesIds.has(item.input.woodSpeciesId)
+            ? item.input.woodSpeciesId
+            : null,
+      }));
       const saved = await createLotWithItems(
         db,
         {
@@ -199,7 +208,7 @@ export function LotCartProvider({ children }: { children: ReactNode }) {
           notes: draft.notes,
           currencyCode,
         },
-        draft.items.map((item) => item.input),
+        sanitizedItems,
       );
       setDraft({ ...EMPTY_LOT_DRAFT, items: [] });
       await deleteSetting(db, 'active_lot_draft');

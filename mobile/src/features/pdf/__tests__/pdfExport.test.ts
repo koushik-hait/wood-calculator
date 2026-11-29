@@ -72,6 +72,8 @@ describe('features/pdf/pdfExport', () => {
     expect(uri).toBe('file:///data/cache/Print/lot-1.pdf');
     expect(Print.printToFileAsync).toHaveBeenCalledWith({
       html: expect.stringContaining('Sawmill'),
+      width: 595,
+      height: 842,
     });
     expect(Sharing.shareAsync).toHaveBeenCalledWith('file:///data/cache/Print/lot-1.pdf', {
       mimeType: 'application/pdf',
@@ -80,10 +82,7 @@ describe('features/pdf/pdfExport', () => {
     });
   });
 
-  it('throws PdfSharingUnavailableError when Sharing is unavailable', async () => {
-    (Print.printToFileAsync as jest.Mock).mockResolvedValue({
-      uri: 'file:///data/cache/Print/lot-1.pdf',
-    });
+  it('throws PdfSharingUnavailableError when Sharing is unavailable without generating PDF', async () => {
     (Sharing.isAvailableAsync as jest.Mock).mockResolvedValue(false);
 
     await expect(
@@ -92,6 +91,7 @@ describe('features/pdf/pdfExport', () => {
         'Share',
       ),
     ).rejects.toThrow(PdfSharingUnavailableError);
+    expect(Print.printToFileAsync).not.toHaveBeenCalled();
     expect(Sharing.shareAsync).not.toHaveBeenCalled();
   });
 

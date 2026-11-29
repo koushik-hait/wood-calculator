@@ -180,6 +180,7 @@ const styles = StyleSheet.create({
   list: {
     padding: SPACING.lg,
     gap: SPACING.sm,
+    paddingBottom: SPACING.xl * 2,
   },
   emptyList: {
     flexGrow: 1,

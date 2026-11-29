@@ -1,5 +1,5 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   KeyboardAvoidingView,
@@ -60,6 +60,7 @@ function EditSpeciesFormBody({
   );
   const [touched, setTouched] = useState<Partial<Record<SpeciesField, boolean>>>({});
   const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
 
   const evaluation = useMemo(() => validateSpeciesForm(draft), [draft]);
 
@@ -74,7 +75,8 @@ function EditSpeciesFormBody({
 
   const handleSave = async () => {
     setTouched({ nameEn: true, nameBn: true, defaultRatePerCft: true });
-    if (!evaluation.valid || saving) return;
+    if (!evaluation.valid || savingRef.current) return;
+    savingRef.current = true;
     setSaving(true);
     try {
       await onSave(evaluation.value);
@@ -82,6 +84,7 @@ function EditSpeciesFormBody({
     } catch {
       // Caller surfaces alert; keep modal open with user edits intact.
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   };
@@ -94,7 +97,12 @@ function EditSpeciesFormBody({
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={[styles.header, { borderBottomColor: colors.border }]}>
         <Text style={[styles.headerTitle, { color: colors.text }]}>{title}</Text>
-        <Pressable accessibilityRole="button" onPress={onClose} hitSlop={8}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('common.close')}
+          onPress={onClose}
+          hitSlop={8}
+        >
           <Text style={[styles.closeText, { color: colors.primary }]}>{t('common.close')}</Text>
         </Pressable>
       </View>
@@ -247,6 +255,7 @@ export function EditSpeciesModal({
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       {visible ? (
         <EditSpeciesFormBody
+          key={initialSpecies ? `edit-${initialSpecies.id}` : 'create'}
           title={title}
           initialSpecies={initialSpecies}
           currencyCode={currencyCode}

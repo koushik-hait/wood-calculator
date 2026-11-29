@@ -139,12 +139,12 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       raw: string,
     ) => {
       const trimmed = raw.trim();
-      setter(trimmed);
       if (trimmed.length === 0) {
         await deleteSetting(db, key);
       } else {
         await setSetting(db, key, trimmed);
       }
+      setter(trimmed);
     },
     [db],
   );

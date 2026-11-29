@@ -1,12 +1,13 @@
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
-import type { SQLiteExecutor } from '../../db';
+import type { SQLiteExecutor, WoodSpecies } from '../../db';
 import { formatCft } from '../../domain/math';
 import { LotCartProvider, useLotCart } from '../LotCartContext';
 
 const mockGetSetting = jest.fn<Promise<string | null>, [SQLiteExecutor, string]>();
 const mockSetSetting = jest.fn<Promise<void>, [SQLiteExecutor, string, string]>();
 const mockDeleteSetting = jest.fn<Promise<boolean>, [SQLiteExecutor, string]>();
+const mockListSpecies = jest.fn<Promise<WoodSpecies[]>, [SQLiteExecutor]>();
 const mockCreateLotWithItems = jest.fn();
 
 const fakeDb = {} as SQLiteExecutor;
@@ -22,6 +23,7 @@ jest.mock('../../db', () => {
     getSetting: (...args: [SQLiteExecutor, string]) => mockGetSetting(...args),
     setSetting: (...args: [SQLiteExecutor, string, string]) => mockSetSetting(...args),
     deleteSetting: (...args: [SQLiteExecutor, string]) => mockDeleteSetting(...args),
+    listSpecies: (...args: [SQLiteExecutor]) => mockListSpecies(...args),
     createLotWithItems: (...args: unknown[]) => mockCreateLotWithItems(...args),
   };
 });
@@ -36,6 +38,7 @@ describe('state/LotCartContext', () => {
     mockGetSetting.mockResolvedValue(null);
     mockSetSetting.mockResolvedValue();
     mockDeleteSetting.mockResolvedValue(true);
+    mockListSpecies.mockResolvedValue([]);
   });
 
   it('adds items, calculates live totals, persists draft JSON, and saves atomically', async () => {
@@ -222,5 +225,65 @@ describe('state/LotCartContext', () => {
     });
 
     expect(result.current.itemCount).toBe(0);
+  });
+
+  it('sanitizes stale deleted woodSpeciesId to null on saveLot while keeping valid species IDs', async () => {
+    mockListSpecies.mockResolvedValue([
+      { id: 1, nameEn: 'Segun', nameBn: 'সেগুন', defaultRatePerCft: 1200, isFavorite: true },
+    ]);
+    mockCreateLotWithItems.mockResolvedValue({
+      id: 77,
+      title: 'Lot · 2026-11-28',
+      customerName: '',
+      notes: '',
+      currencyCode: 'INR',
+      totalCft: 10,
+      totalCbm: 0.283,
+      totalAmount: 0,
+      createdAt: '2026-11-28T00:00:00.000Z',
+      updatedAt: '2026-11-28T00:00:00.000Z',
+      items: [],
+    });
+
+    const { result } = await renderHook(() => useLotCart(), { wrapper });
+
+    await waitFor(() => {
+      expect(result.current.hydrated).toBe(true);
+    });
+
+    await act(async () => {
+      result.current.addItem({
+        calcType: 'round_log',
+        unitSystem: 'imperial',
+        lengthFt: 10,
+        girthIn: 40,
+        quantity: 1,
+        ratePerCft: 1200,
+        woodSpeciesId: 1,
+        inputSource: 'manual',
+      });
+      result.current.addItem({
+        calcType: 'sawn_timber',
+        unitSystem: 'imperial',
+        lengthFt: 12,
+        widthIn: 6,
+        thicknessIn: 4,
+        quantity: 1,
+        ratePerCft: 800,
+        woodSpeciesId: 99,
+        inputSource: 'manual',
+      });
+    });
+
+    await act(async () => {
+      await result.current.saveLot('INR', 'Lot');
+    });
+
+    expect(mockListSpecies).toHaveBeenCalledWith(fakeDb);
+    expect(mockCreateLotWithItems).toHaveBeenCalledTimes(1);
+    const passedItems = mockCreateLotWithItems.mock.calls[0]?.[2];
+    expect(passedItems).toHaveLength(2);
+    expect(passedItems[0]?.woodSpeciesId).toBe(1);
+    expect(passedItems[1]?.woodSpeciesId).toBeNull();
   });
 });

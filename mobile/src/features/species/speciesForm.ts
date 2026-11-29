@@ -71,7 +71,7 @@ export function validateSpeciesForm(draft: SpeciesFormDraft): SpeciesFormEvaluat
       } else if (parsed < 0) {
         fieldErrors.defaultRatePerCft = { key: 'calc.errors.negative' };
       } else {
-        defaultRatePerCft = parsed;
+        defaultRatePerCft = parsed === 0 ? 0 : parsed;
       }
     }
   }

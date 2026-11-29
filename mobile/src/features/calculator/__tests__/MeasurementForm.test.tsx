@@ -191,4 +191,43 @@ describe('features/calculator/MeasurementForm', () => {
     await fireEvent.press(screen.getByTestId('species-manage-link'));
     expect(onManageSpecies).toHaveBeenCalledTimes(1);
   });
+
+  it('clears stale selected woodSpeciesId to null when speciesList removes it', async () => {
+    const onSubmit = jest.fn<void, [LotItemInput]>();
+
+    const { rerender } = await render(
+      <I18nextProvider i18n={i18n}>
+        <MeasurementForm
+          unitSystem="imperial"
+          currencyCode="INR"
+          language="en"
+          speciesList={MOCK_SPECIES}
+          colors={LIGHT_COLORS}
+          onSubmit={onSubmit}
+        />
+      </I18nextProvider>,
+    );
+
+    await fireEvent.changeText(screen.getByTestId('field-length-major'), '10');
+    await fireEvent.changeText(screen.getByTestId('field-girth-minor'), '40');
+    await fireEvent.press(screen.getByText('Segun'));
+
+    // Remove Segun (id: 1) from speciesList (simulating deletion)
+    await rerender(
+      <I18nextProvider i18n={i18n}>
+        <MeasurementForm
+          unitSystem="imperial"
+          currencyCode="INR"
+          language="en"
+          speciesList={MOCK_SPECIES.slice(1)}
+          colors={LIGHT_COLORS}
+          onSubmit={onSubmit}
+        />
+      </I18nextProvider>,
+    );
+
+    await fireEvent.press(screen.getByTestId('measurement-submit-btn'));
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(onSubmit.mock.calls[0]?.[0].woodSpeciesId).toBeNull();
+  });
 });

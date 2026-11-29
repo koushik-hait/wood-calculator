@@ -64,6 +64,19 @@ export function MeasurementForm({
     }
   }, [unitSystem, initialItem]);
 
+  // Clear selected species if it was deleted while the form remained mounted
+  useEffect(() => {
+    if (
+      !initialItem &&
+      draft.woodSpeciesId !== null &&
+      !speciesList.some((s) => s.id === draft.woodSpeciesId)
+    ) {
+      setDraft((prev) =>
+        prev.woodSpeciesId === null ? prev : { ...prev, woodSpeciesId: null },
+      );
+    }
+  }, [initialItem, draft.woodSpeciesId, speciesList]);
+
   const evaluation = useMemo(
     () =>
       evaluateMeasurementForm(draft, {

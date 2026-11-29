@@ -99,4 +99,63 @@ describe('features/species UI components', () => {
       expect(onClose).toHaveBeenCalledTimes(1);
     });
   });
+
+  it('SpeciesListItem renders Bengali primary name and no-rate label when defaultRatePerCft is 0', async () => {
+    await i18n.changeLanguage('bn');
+
+    await render(
+      <I18nextProvider i18n={i18n}>
+        <SpeciesListItem
+          species={{ ...SAMPLE_SPECIES, defaultRatePerCft: 0, isFavorite: false }}
+          language="bn"
+          currencyCode="BDT"
+          colors={LIGHT_COLORS}
+          onToggleFavorite={jest.fn()}
+          onEdit={jest.fn()}
+          onDelete={jest.fn()}
+        />
+      </I18nextProvider>,
+    );
+
+    expect(screen.getByText('সেগুন')).toBeTruthy();
+    expect(screen.getByText('Segun')).toBeTruthy();
+    expect(screen.getByText('কোনো ডিফল্ট দর নেই')).toBeTruthy();
+  });
+
+  it('EditSpeciesModal pre-fills initialSpecies in edit mode and submits updated fields', async () => {
+    const onClose = jest.fn();
+    const onSave = jest.fn<Promise<void>, [CreateSpeciesInput]>().mockResolvedValue(undefined);
+
+    await render(
+      <I18nextProvider i18n={i18n}>
+        <EditSpeciesModal
+          visible
+          title="Edit Wood Species"
+          initialSpecies={SAMPLE_SPECIES}
+          currencyCode="INR"
+          colors={LIGHT_COLORS}
+          onClose={onClose}
+          onSave={onSave}
+        />
+      </I18nextProvider>,
+    );
+
+    expect(screen.getByTestId('species-name-en').props.value).toBe('Segun');
+    expect(screen.getByTestId('species-name-bn').props.value).toBe('সেগুন');
+    expect(screen.getByTestId('species-rate').props.value).toBe('1200');
+    expect(screen.getByLabelText('Close')).toBeTruthy();
+
+    await fireEvent.changeText(screen.getByTestId('species-rate'), '1350');
+    await fireEvent.press(screen.getByTestId('species-save-btn'));
+
+    await waitFor(() => {
+      expect(onSave).toHaveBeenCalledWith({
+        nameEn: 'Segun',
+        nameBn: 'সেগুন',
+        defaultRatePerCft: 1350,
+        isFavorite: true,
+      });
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+  });
 });
