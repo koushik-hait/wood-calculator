@@ -107,4 +107,45 @@ describe('parseBengaliTranscript', () => {
     expect(inLength.items[0]!.length_in).toBe(0);
     expect(inLength.items[0]!.girth_in).toBe(40);
   });
+
+  it('extracts compound ft+in and m+cm lengths without dropping minor parts', () => {
+    const bnCompound = parseBengaliTranscript(
+      'গোল কাঠ লম্বা দশ ফুট ছয় ইঞ্চি বেড় চল্লিশ ইঞ্চি',
+      MOCK_SPECIES,
+      'imperial',
+    );
+    expect(bnCompound.items).toHaveLength(1);
+    expect(bnCompound.items[0]).toMatchObject({
+      calc_type: 'round_log',
+      unit_system: 'imperial',
+      length_ft: 10,
+      length_in: 6,
+      girth_in: 40,
+    });
+
+    const benglishCompound = parseBengaliTranscript(
+      'গোল কাঠ লম্বা 10 ft 6 in বেড় 40 in',
+      MOCK_SPECIES,
+      'imperial',
+    );
+    expect(benglishCompound.items).toHaveLength(1);
+    expect(benglishCompound.items[0]).toMatchObject({
+      calc_type: 'round_log',
+      unit_system: 'imperial',
+      length_ft: 10,
+      length_in: 6,
+      girth_in: 40,
+    });
+
+    const metricCompound = parseBengaliTranscript(
+      'গোল কাঠ লম্বা 2 মিটার 50 সেমি বেড় 100 সেমি',
+      MOCK_SPECIES,
+      'metric',
+    );
+    expect(metricCompound.items).toHaveLength(1);
+    expect(metricCompound.items[0]!.unit_system).toBe('metric');
+    expect(metricCompound.items[0]!.length_ft).toBeCloseTo(2.5 / 0.3048, 4);
+    expect(metricCompound.items[0]!.length_in).toBe(0);
+    expect(metricCompound.items[0]!.girth_in).toBeCloseTo(100 / 2.54, 2);
+  });
 });

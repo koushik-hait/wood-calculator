@@ -14,10 +14,15 @@ import {
 } from '../../domain/math';
 import type { AppLanguage } from '../../i18n';
 import { formatCurrencySymbol, RADIUS, SPACING, type ThemeColors } from '../../theme';
-import type { MeasurementFormDraft, MeasurementFormField } from '../calculator/calculatorForm';
+import {
+  lotItemToFormDraft,
+  type MeasurementFormDraft,
+  type MeasurementFormField,
+} from '../calculator/calculatorForm';
 import { SpeciesPicker } from '../calculator/SpeciesPicker';
 import {
   evaluateVoiceItemDraft,
+  MODE_EXCLUDED_FIELDS,
   type VoiceNormalizedSession,
   type VoiceParsedItemDraft,
 } from './voiceContract';
@@ -35,12 +40,6 @@ interface VoiceConfirmationSheetProps {
   onEnterManually: () => void;
   onClose: () => void;
 }
-
-const MODE_EXCLUDED_FIELDS: Record<CalcType, ReadonlySet<MeasurementFormField>> = {
-  round_log: new Set<MeasurementFormField>(['widthInput', 'thicknessInput', 'taperFactor']),
-  sawn_timber: new Set<MeasurementFormField>(['girthMajor', 'girthMinor', 'taperFactor']),
-  standing_tree: new Set<MeasurementFormField>(['widthInput', 'thicknessInput']),
-};
 
 /** Inline-editable bottom sheet modal for reviewing and confirming voice-parsed timber items. */
 export function VoiceConfirmationSheet({
@@ -60,20 +59,22 @@ export function VoiceConfirmationSheet({
   const [items, setItems] = useState<VoiceParsedItemDraft[]>([]);
 
   useEffect(() => {
-    setItems(session?.items ?? []);
-  }, [session]);
+    if (visible) {
+      setItems(session?.items ?? []);
+    }
+  }, [visible, session]);
 
   if (!visible || !session) return null;
 
   const updateItemDraft = (
     index: number,
-    updater: (prev: MeasurementFormDraft) => MeasurementFormDraft,
+    updater: (prev: MeasurementFormDraft, item: VoiceParsedItemDraft) => MeasurementFormDraft,
     editedField?: MeasurementFormField,
   ) => {
     setItems((prev) =>
       prev.map((item, idx) => {
         if (idx !== index) return item;
-        const nextDraft = updater(item.draft);
+        const nextDraft = updater(item.draft, item);
         const excluded = MODE_EXCLUDED_FIELDS[nextDraft.calcType];
         const remainingUncertain = item.uncertainFields.filter(
           (f) => f !== editedField && !excluded.has(f),
@@ -92,6 +93,24 @@ export function VoiceConfirmationSheet({
         );
       }),
     );
+  };
+
+  const handleUnitSystemChange = (index: number, unitSystem: UnitSystem) => {
+    updateItemDraft(index, (d, item) => {
+      if (d.unitSystem === unitSystem) return d;
+      if (!item.evaluation.valid) {
+        return { ...d, unitSystem };
+      }
+      const converted = lotItemToFormDraft({
+        ...item.evaluation.lotItemInput,
+        unitSystem,
+      });
+      return {
+        ...converted,
+        ratePerCft: d.ratePerCft,
+        woodSpeciesId: d.woodSpeciesId,
+      };
+    });
   };
 
   const handleAcknowledgeItem = (index: number) => {
@@ -253,10 +272,18 @@ export function VoiceConfirmationSheet({
                     <SegmentedControl<UnitSystem>
                       value={item.draft.unitSystem}
                       options={[
-                        { value: 'imperial', label: t('units.imperial') },
-                        { value: 'metric', label: t('units.metric') },
+                        {
+                          value: 'imperial',
+                          label: t('units.imperial'),
+                          testID: `voice-item-${idx}-unit-imperial`,
+                        },
+                        {
+                          value: 'metric',
+                          label: t('units.metric'),
+                          testID: `voice-item-${idx}-unit-metric`,
+                        },
                       ]}
-                      onChange={(unitSystem) => updateItemDraft(idx, (d) => ({ ...d, unitSystem }))}
+                      onChange={(unitSystem) => handleUnitSystemChange(idx, unitSystem)}
                       colors={colors}
                     />
 
@@ -264,7 +291,11 @@ export function VoiceConfirmationSheet({
                       <View style={styles.fieldHalf}>
                         <NumericField
                           testID={`voice-item-${idx}-length`}
-                          label={t('calc.fields.length')}
+                          label={
+                            item.draft.calcType === 'standing_tree'
+                              ? t('calc.fields.usableHeight')
+                              : t('calc.fields.length')
+                          }
                           unit={isImperial ? t('units.ft') : t('units.m')}
                           value={item.draft.lengthMajor}
                           onChangeText={(v) =>
@@ -305,7 +336,11 @@ export function VoiceConfirmationSheet({
                         ) : (
                           <NumericField
                             testID={`voice-item-${idx}-girth`}
-                            label={t('calc.fields.girth')}
+                            label={
+                              item.draft.calcType === 'standing_tree'
+                                ? t('calc.fields.breastGirth')
+                                : t('calc.fields.girth')
+                            }
                             unit={isImperial ? t('units.in') : t('units.cm')}
                             value={item.draft.girthMinor}
                             onChangeText={(v) =>
@@ -351,7 +386,11 @@ export function VoiceConfirmationSheet({
                       <View style={styles.fieldHalf}>
                         <NumericField
                           testID={`voice-item-${idx}-quantity`}
-                          label={t('calc.fields.quantity')}
+                          label={
+                            item.draft.calcType === 'standing_tree'
+                              ? t('calc.fields.trees')
+                              : t('calc.fields.quantity')
+                          }
                           value={item.draft.quantity}
                           keyboardType="number-pad"
                           onChangeText={(v) =>

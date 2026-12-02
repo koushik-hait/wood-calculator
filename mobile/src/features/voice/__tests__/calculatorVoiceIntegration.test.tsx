@@ -132,20 +132,26 @@ describe('CalculatorScreen voice integration', () => {
   });
 
   afterEach(() => {
-    process.env['EXPO_PUBLIC_VOICE_API_URL'] = originalVoiceUrl;
+    if (originalVoiceUrl === undefined) {
+      delete process.env['EXPO_PUBLIC_VOICE_API_URL'];
+    } else {
+      process.env['EXPO_PUBLIC_VOICE_API_URL'] = originalVoiceUrl;
+    }
     global.fetch = originalFetch;
   });
 
   it('shows permission prompt and opens App Settings when mic permission is denied', async () => {
     const openSettingsSpy = jest.spyOn(Linking, 'openSettings').mockResolvedValue();
+    try {
+      await render(<CalculatorScreen />);
+      await fireEvent.press(screen.getByTestId('voice-mic-btn'));
 
-    await render(<CalculatorScreen />);
-    await fireEvent.press(screen.getByTestId('voice-mic-btn'));
-
-    expect(await screen.findByText(/Microphone permission needed/)).toBeTruthy();
-    await fireEvent.press(screen.getByTestId('voice-open-settings-btn'));
-    expect(openSettingsSpy).toHaveBeenCalledTimes(1);
-    openSettingsSpy.mockRestore();
+      expect(await screen.findByText(/Microphone permission needed/)).toBeTruthy();
+      await fireEvent.press(screen.getByTestId('voice-open-settings-btn'));
+      expect(openSettingsSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      openSettingsSpy.mockRestore();
+    }
   });
 
   it('shows offline banner, opens confirmation sheet, and adds multi-item voice entries to lot cart', async () => {

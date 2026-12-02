@@ -77,9 +77,9 @@ function detectSpecies(clause: string, speciesList: ReadonlyArray<WoodSpecies>):
 function extractNumberAfterKeyword(
   clause: string,
   keywordsPattern: string,
-): { value: number; unit: 'ft' | 'in' | 'm' | 'cm' | 'none' } | null {
+): { value: number; unit: 'ft' | 'in' | 'm' | 'cm' | 'none'; minorValue?: number } | null {
   const regex = new RegExp(
-    `(?:${keywordsPattern})\\s*(?:=|:)?\\s*(\\d+(?:\\.\\d+)?)\\s*(ফুট|ফিট|ft|feet|মিটার|মি|meter|m|ইঞ্চি|inch|in|সেমি|সেন্টিমিটার|cm)?`,
+    `(?:${keywordsPattern})\\s*(?:=|:)?\\s*(\\d+(?:\\.\\d+)?)\\s*(?:(ফুট|ফিট|feet|ft)(?![a-z\\u0980-\\u09FF])(?:\\s*(\\d+(?:\\.\\d+)?)\\s*(?:ইঞ্চি|inches|inch|in)(?![a-z\\u0980-\\u09FF]))?|(মিটার|মি|meters?|m)(?![a-z\\u0980-\\u09FF])(?:\\s*(\\d+(?:\\.\\d+)?)\\s*(?:সেন্টিমিটার|সেমি|cm)(?![a-z\\u0980-\\u09FF]))?|(ইঞ্চি|inches|inch|in)(?![a-z\\u0980-\\u09FF])|(সেন্টিমিটার|সেমি|cm)(?![a-z\\u0980-\\u09FF]))?`,
     'i',
   );
   const match = regex.exec(clause);
@@ -87,11 +87,24 @@ function extractNumberAfterKeyword(
   const value = Number(match[1]);
   if (!Number.isFinite(value)) return null;
 
-  const rawUnit = (match[2] ?? '').toLowerCase();
-  if (/^(ফুট|ফিট|ft|feet)$/.test(rawUnit)) return { value, unit: 'ft' };
-  if (/^(মিটার|মি|meter|m)$/.test(rawUnit)) return { value, unit: 'm' };
-  if (/^(সেমি|সেন্টিমিটার|cm)$/.test(rawUnit)) return { value, unit: 'cm' };
-  if (/^(ইঞ্চি|inch|in)$/.test(rawUnit)) return { value, unit: 'in' };
+  if (match[2]) {
+    const minorValue = match[3] ? Number(match[3]) : undefined;
+    return {
+      value,
+      unit: 'ft',
+      ...(minorValue !== undefined && Number.isFinite(minorValue) ? { minorValue } : {}),
+    };
+  }
+  if (match[4]) {
+    const minorValue = match[5] ? Number(match[5]) : undefined;
+    return {
+      value,
+      unit: 'm',
+      ...(minorValue !== undefined && Number.isFinite(minorValue) ? { minorValue } : {}),
+    };
+  }
+  if (match[6]) return { value, unit: 'in' };
+  if (match[7]) return { value, unit: 'cm' };
   return { value, unit: 'none' };
 }
 
@@ -106,10 +119,15 @@ function extractQuantity(clause: string): { quantity: number; found: boolean } {
   return { quantity: 1, found: false };
 }
 
-function toInches(val: number, unit: 'ft' | 'in' | 'm' | 'cm' | 'none', isMetricClause: boolean): number {
+function toInches(
+  val: number,
+  unit: 'ft' | 'in' | 'm' | 'cm' | 'none',
+  isMetricClause: boolean,
+  minorVal = 0,
+): number {
   if (unit === 'cm' || (unit === 'none' && isMetricClause)) return val / CM_PER_INCH;
-  if (unit === 'm') return (val * 100) / CM_PER_INCH;
-  if (unit === 'ft') return val * 12;
+  if (unit === 'm') return (val * 100 + minorVal) / CM_PER_INCH;
+  if (unit === 'ft') return val * 12 + minorVal;
   return val;
 }
 
@@ -151,10 +169,12 @@ function parseSingleClause(
       lengthFt = split.lengthFt;
       lengthIn = split.lengthIn;
     } else if (lengthMatch.unit === 'm' || (lengthMatch.unit === 'none' && isMetric)) {
-      lengthFt = lengthMatch.value / METERS_PER_FOOT;
+      const totalMeters = lengthMatch.value + (lengthMatch.minorValue ?? 0) / 100;
+      lengthFt = totalMeters / METERS_PER_FOOT;
       lengthIn = 0;
     } else {
-      const split = splitLengthImperial(lengthMatch.value);
+      const totalFt = lengthMatch.value + (lengthMatch.minorValue ?? 0) / 12;
+      const split = splitLengthImperial(totalFt);
       lengthFt = split.lengthFt;
       lengthIn = split.lengthIn;
     }
@@ -168,18 +188,23 @@ function parseSingleClause(
 
   if (calcType === 'sawn_timber') {
     if (widthMatch) {
-      widthIn = toInches(widthMatch.value, widthMatch.unit, isMetric);
+      widthIn = toInches(widthMatch.value, widthMatch.unit, isMetric, widthMatch.minorValue);
     } else {
       missing.push('width_in');
     }
     if (thicknessMatch) {
-      thicknessIn = toInches(thicknessMatch.value, thicknessMatch.unit, isMetric);
+      thicknessIn = toInches(
+        thicknessMatch.value,
+        thicknessMatch.unit,
+        isMetric,
+        thicknessMatch.minorValue,
+      );
     } else {
       missing.push('thickness_in');
     }
   } else {
     if (girthMatch) {
-      girthIn = toInches(girthMatch.value, girthMatch.unit, isMetric);
+      girthIn = toInches(girthMatch.value, girthMatch.unit, isMetric, girthMatch.minorValue);
     } else {
       missing.push('girth_in');
     }

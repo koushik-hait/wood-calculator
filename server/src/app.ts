@@ -71,8 +71,10 @@ export function createApp(options: CreateAppOptions) {
         }
 
         const rawHint = (req.body as Record<string, unknown> | undefined)?.['language_hint'];
-        const languageHint =
-          typeof rawHint === 'string' && rawHint.trim().length > 0 ? rawHint.trim() : 'bn';
+        const trimmedHint = typeof rawHint === 'string' ? rawHint.trim() : '';
+        const languageHint = /^[a-zA-Z]{2,5}(?:-[a-zA-Z0-9]{2,8})?$/.test(trimmedHint)
+          ? trimmedHint
+          : 'bn';
 
         const result = await options.extractor.extract({
           audioBuffer: file.buffer,

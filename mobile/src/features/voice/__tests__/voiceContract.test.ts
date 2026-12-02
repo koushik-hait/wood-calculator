@@ -168,4 +168,78 @@ describe('normalizeVoiceResponse', () => {
     expect(matchWoodSpecies('আম', MOCK_SPECIES)?.nameEn).toBe('Mango');
     expect(matchWoodSpecies('আম কাঠ', MOCK_SPECIES)?.nameEn).toBe('Mango');
   });
+
+  it('scopes missing_fields by calcType so round_log is not flagged with sawn_timber widthInput', () => {
+    const multi: VoiceParseResponse = {
+      transcript_bn: 'গোল কাঠ ১০ ফুট বেড় ৪০ ইঞ্চি এবং চিরাই কাঠ ৮ ফুট',
+      translation_en: 'Round log 10 ft girth 40 in and sawn timber 8 ft',
+      items: [
+        {
+          calc_type: 'round_log',
+          wood_species: 'Segun',
+          unit_system: 'imperial',
+          length_ft: 10,
+          length_in: 0,
+          girth_in: 40,
+          width_in: null,
+          thickness_in: null,
+          taper_factor: null,
+          quantity: 1,
+          confidence: 0.92,
+        },
+        {
+          calc_type: 'sawn_timber',
+          wood_species: 'Segun',
+          unit_system: 'imperial',
+          length_ft: 8,
+          length_in: 0,
+          girth_in: null,
+          width_in: 6,
+          thickness_in: 2,
+          taper_factor: null,
+          quantity: 1,
+          confidence: 0.9,
+        },
+      ],
+      missing_fields: ['width_in'],
+      error: null,
+    };
+
+    const session = normalizeVoiceResponse(multi, MOCK_SPECIES, 'imperial');
+    expect(session.items[0]!.needsReview).toBe(false);
+    expect(session.items[0]!.uncertainFields).not.toContain('widthInput');
+    expect(session.items[1]!.needsReview).toBe(true);
+    expect(session.items[1]!.uncertainFields).toContain('widthInput');
+  });
+
+  it('preserves numeric taper_factor === 0 so evaluateMeasurementForm flags it out of bounds', () => {
+    const zeroTaper: VoiceParseResponse = {
+      transcript_bn: 'দাঁড়ানো গাছ ১৫ ফুট বেড় ৪৮ ইঞ্চি',
+      translation_en: 'Standing tree 15 ft girth 48 in',
+      items: [
+        {
+          calc_type: 'standing_tree',
+          wood_species: 'Segun',
+          unit_system: 'imperial',
+          length_ft: 15,
+          length_in: 0,
+          girth_in: 48,
+          width_in: null,
+          thickness_in: null,
+          taper_factor: 0,
+          quantity: 1,
+          confidence: 0.9,
+        },
+      ],
+      missing_fields: [],
+      error: null,
+    };
+
+    const session = normalizeVoiceResponse(zeroTaper, MOCK_SPECIES, 'imperial');
+    const item = session.items[0]!;
+    expect(item.draft.taperFactor).toBe('0.00');
+    expect(item.evaluation.valid).toBe(false);
+    expect(item.needsReview).toBe(true);
+    expect(item.uncertainFields).toContain('taperFactor');
+  });
 });

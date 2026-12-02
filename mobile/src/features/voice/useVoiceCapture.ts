@@ -394,11 +394,11 @@ export function useVoiceCapture({
       abortInFlightUpload();
       const uri = lastAudioUriRef.current;
       lastAudioUriRef.current = null;
-      await deleteTempAudio(uri);
       updateStatus('idle');
       if (isMountedRef.current) {
         setErrorKind(null);
       }
+      await deleteTempAudio(uri);
     }
   }, [abortInFlightUpload, cleanupOfflineListeners, deleteTempAudio, stopOnlineRecording, updateStatus]);
 

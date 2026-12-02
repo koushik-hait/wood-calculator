@@ -99,7 +99,11 @@ describe('useVoiceCapture', () => {
   });
 
   afterEach(() => {
-    process.env['EXPO_PUBLIC_VOICE_API_URL'] = originalUrl;
+    if (originalUrl === undefined) {
+      delete process.env['EXPO_PUBLIC_VOICE_API_URL'];
+    } else {
+      process.env['EXPO_PUBLIC_VOICE_API_URL'] = originalUrl;
+    }
     global.fetch = originalFetch;
   });
 

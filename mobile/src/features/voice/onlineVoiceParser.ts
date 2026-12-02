@@ -114,7 +114,9 @@ export async function parseAudioOnline(
     ) {
       throw new VoiceApiError(
         'TIMEOUT',
-        timedOut ? 'Voice request timed out after 8 seconds' : 'Voice request was cancelled',
+        timedOut
+          ? `Voice request timed out after ${Math.round(timeoutMs / 1000)} seconds`
+          : 'Voice request was cancelled',
       );
     }
     throw new VoiceApiError('NETWORK', 'Could not reach voice parser');

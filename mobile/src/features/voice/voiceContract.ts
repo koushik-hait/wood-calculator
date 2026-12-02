@@ -108,6 +108,12 @@ export function matchWoodSpecies(
   return null;
 }
 
+export const MODE_EXCLUDED_FIELDS: Record<CalcType, ReadonlySet<MeasurementFormField>> = {
+  round_log: new Set<MeasurementFormField>(['widthInput', 'thicknessInput', 'taperFactor']),
+  sawn_timber: new Set<MeasurementFormField>(['girthMajor', 'girthMinor', 'taperFactor']),
+  standing_tree: new Set<MeasurementFormField>(['widthInput', 'thicknessInput']),
+};
+
 const MISSING_FIELD_MAP: Record<string, MeasurementFormField[]> = {
   length_ft: ['lengthMajor'],
   length_in: ['lengthMinor'],
@@ -175,7 +181,10 @@ function wireItemToFormDraft(
     widthInput: formatCrossSection(wire.width_in),
     thicknessInput: formatCrossSection(wire.thickness_in),
     taperFactor:
-      wire.calc_type === 'standing_tree' && wire.taper_factor && Number.isFinite(wire.taper_factor)
+      wire.calc_type === 'standing_tree' &&
+      wire.taper_factor !== null &&
+      wire.taper_factor !== undefined &&
+      Number.isFinite(wire.taper_factor)
         ? wire.taper_factor.toFixed(2)
         : '1.00',
     quantity: wire.quantity && wire.quantity > 0 ? String(Math.round(wire.quantity)) : '1',
@@ -225,7 +234,10 @@ export function normalizeVoiceResponse(
 
   const items: VoiceParsedItemDraft[] = response.items.map((wire, index) => {
     const draft = wireItemToFormDraft(wire, speciesList, defaultUnitSystem);
-    const uncertainFromMissing = mapMissingFields(response.missing_fields);
+    const excluded = MODE_EXCLUDED_FIELDS[wire.calc_type];
+    const uncertainFromMissing = mapMissingFields(response.missing_fields).filter(
+      (field) => !excluded.has(field),
+    );
     if (wire.confidence < 0.75 && uncertainFromMissing.length === 0) {
       uncertainFromMissing.push('lengthMajor');
     }

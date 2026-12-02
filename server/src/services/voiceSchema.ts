@@ -114,11 +114,11 @@ export function sanitizeVoiceParseResponse(raw: unknown): WireVoiceParseResponse
       : 'imperial';
 
     const quantityRaw = optionalFiniteNumber(item['quantity']);
-    const quantity = quantityRaw !== null && Number.isInteger(quantityRaw) && quantityRaw > 0
-      ? quantityRaw
-      : quantityRaw !== null && quantityRaw > 0
-        ? Math.round(quantityRaw)
-        : null;
+    let quantity: number | null = null;
+    if (quantityRaw !== null && quantityRaw > 0) {
+      const rounded = Math.round(quantityRaw);
+      quantity = rounded > 0 ? rounded : null;
+    }
 
     sanitizedItems.push({
       calc_type: calcType as WireCalcType,

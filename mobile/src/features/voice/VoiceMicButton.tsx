@@ -84,7 +84,7 @@ export function VoiceMicButton({
           </Text>
         </View>
         {interimTranscript ? (
-          <Text style={[styles.interimText, { color: colors.textMuted }]} numberOfLines={2}>
+          <Text style={[styles.interimText, { color: colors.text }]} numberOfLines={2}>
             {interimTranscript}
           </Text>
         ) : null}

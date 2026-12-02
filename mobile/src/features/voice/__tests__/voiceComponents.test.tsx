@@ -253,16 +253,26 @@ describe('VoiceMicButton & VoiceConfirmationSheet', () => {
     await fireEvent.changeText(screen.getByTestId('voice-item-0-thickness'), '3');
     await fireEvent.changeText(screen.getByTestId('voice-item-0-quantity'), '4');
 
+    // Toggle to metric mode: dimensions should convert to m/cm while preserving physical volume & rate
+    await fireEvent.press(screen.getByTestId('voice-item-0-unit-metric'));
+    expect(screen.getByTestId('voice-item-0-length').props.value).toBe('3.6576');
+    expect(screen.getByTestId('voice-item-0-width').props.value).toBe('20.32');
+    expect(screen.getByTestId('voice-item-0-thickness').props.value).toBe('7.62');
+    expect(screen.getByTestId('voice-item-0-quantity').props.value).toBe('4');
+    expect(screen.getByTestId('voice-item-0-rate').props.value).toBe('1800');
+
     await fireEvent.press(screen.getByTestId('voice-confirm-btn'));
-    expect(onConfirmItems).toHaveBeenCalledWith([
-      expect.objectContaining({
-        calcType: 'sawn_timber',
-        lengthFt: 12,
-        widthIn: 8,
-        thicknessIn: 3,
-        quantity: 4,
-      }),
-    ]);
+    expect(onConfirmItems).toHaveBeenCalledTimes(1);
+    const confirmed = onConfirmItems.mock.calls[0]![0][0];
+    expect(confirmed).toMatchObject({
+      calcType: 'sawn_timber',
+      unitSystem: 'metric',
+      quantity: 4,
+      ratePerCft: 1800,
+    });
+    expect(confirmed.lengthFt).toBeCloseTo(12, 4);
+    expect(confirmed.widthIn).toBeCloseTo(8, 4);
+    expect(confirmed.thicknessIn).toBeCloseTo(3, 4);
   });
 
   it('keeps raw transcript visible and shows Try Again + Enter Manually when unintelligible', async () => {
