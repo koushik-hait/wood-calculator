@@ -83,4 +83,28 @@ describe('parseBengaliTranscript', () => {
     const empty = parseBengaliTranscript('হ্যালো কেমন আছেন', MOCK_SPECIES, 'imperial');
     expect(empty.items.length === 0 || empty.items[0]!.confidence < 0.5).toBe(true);
   });
+
+  it('converts length in centimeters (সেমি) and inches (ইঞ্চি) and detects attached metric units (100cm)', () => {
+    const cmLength = parseBengaliTranscript(
+      'গোল কাঠ লম্বা 250 সেমি বেড় 100cm 1 পিস',
+      MOCK_SPECIES,
+      'imperial',
+    );
+    expect(cmLength.items).toHaveLength(1);
+    expect(cmLength.items[0]!.unit_system).toBe('metric');
+    expect(cmLength.items[0]!.length_ft).toBeCloseTo(2.5 / 0.3048, 3);
+    expect(cmLength.items[0]!.length_in).toBe(0);
+    expect(cmLength.items[0]!.girth_in).toBeCloseTo(100 / 2.54, 2);
+
+    const inLength = parseBengaliTranscript(
+      'গোল কাঠ লম্বা 60 ইঞ্চি বেড় 40 ইঞ্চি 1 পিস',
+      MOCK_SPECIES,
+      'imperial',
+    );
+    expect(inLength.items).toHaveLength(1);
+    expect(inLength.items[0]!.unit_system).toBe('imperial');
+    expect(inLength.items[0]!.length_ft).toBe(5);
+    expect(inLength.items[0]!.length_in).toBe(0);
+    expect(inLength.items[0]!.girth_in).toBe(40);
+  });
 });

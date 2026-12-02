@@ -1,9 +1,10 @@
 import type { WoodSpecies } from '../../../db';
-import { normalizeVoiceResponse, type VoiceParseResponse } from '../voiceContract';
+import { matchWoodSpecies, normalizeVoiceResponse, type VoiceParseResponse } from '../voiceContract';
 
 const MOCK_SPECIES: WoodSpecies[] = [
   { id: 1, nameEn: 'Segun', nameBn: 'সেগুন', defaultRatePerCft: 1800, isFavorite: true },
   { id: 2, nameEn: 'Mahogany', nameBn: 'মেহগনি', defaultRatePerCft: 950, isFavorite: false },
+  { id: 3, nameEn: 'Mango', nameBn: 'আম', defaultRatePerCft: 700, isFavorite: false },
 ];
 
 describe('normalizeVoiceResponse', () => {
@@ -130,5 +131,41 @@ describe('normalizeVoiceResponse', () => {
     expect(session.items[0]!.evaluation.valid).toBe(false);
     expect(session.items[0]!.needsReview).toBe(true);
     expect(session.items[0]!.uncertainFields).toContain('lengthMajor');
+  });
+
+  it('preserves explicit imperial unit_system even when defaultUnitSystem is metric', () => {
+    const response: VoiceParseResponse = {
+      transcript_bn: 'গোল কাঠ লম্বা ১০ ফুট বেড় ৪০ ইঞ্চি',
+      translation_en: 'Round wood length 10 ft girth 40 in',
+      items: [
+        {
+          calc_type: 'round_log',
+          wood_species: 'সেগুন',
+          unit_system: 'imperial',
+          length_ft: 10,
+          length_in: 0,
+          girth_in: 40,
+          width_in: null,
+          thickness_in: null,
+          taper_factor: 1.0,
+          quantity: 1,
+          confidence: 0.95,
+        },
+      ],
+      missing_fields: [],
+      error: null,
+    };
+
+    const session = normalizeVoiceResponse(response, MOCK_SPECIES, 'metric');
+    expect(session.items[0]!.draft.unitSystem).toBe('imperial');
+    expect(session.items[0]!.draft.lengthMajor).toBe('10');
+    expect(session.items[0]!.draft.girthMinor).toBe('40');
+  });
+
+  it('requires token boundaries for short species aliases so আমার does not false-match আম', () => {
+    expect(matchWoodSpecies('আমার', MOCK_SPECIES)).toBeNull();
+    expect(matchWoodSpecies('আমার কাঠ', MOCK_SPECIES)).toBeNull();
+    expect(matchWoodSpecies('আম', MOCK_SPECIES)?.nameEn).toBe('Mango');
+    expect(matchWoodSpecies('আম কাঠ', MOCK_SPECIES)?.nameEn).toBe('Mango');
   });
 });

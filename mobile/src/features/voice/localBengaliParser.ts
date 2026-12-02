@@ -127,7 +127,7 @@ function parseSingleClause(
   speciesList: ReadonlyArray<WoodSpecies>,
   defaultUnitSystem: UnitSystem,
 ): { item: VoiceWireItem | null; missing: string[]; englishSummary: string } {
-  const isMetric = /মিটার|সেন্টিমিটার|সেমি|\bcm\b|\bmeters?\b|\bm\b/i.test(clause);
+  const isMetric = /মিটার|সেন্টিমিটার|সেমি|(?:\d|\b)(?:cm|meters?|m)\b/i.test(clause);
   const unitSystem: UnitSystem = isMetric ? 'metric' : defaultUnitSystem;
   const { calcType } = detectCalcType(clause);
   const species = detectSpecies(clause, speciesList);
@@ -143,7 +143,14 @@ function parseSingleClause(
   let lengthIn: number | null = 0;
 
   if (lengthMatch) {
-    if (lengthMatch.unit === 'm' || (lengthMatch.unit === 'none' && isMetric)) {
+    if (lengthMatch.unit === 'cm') {
+      lengthFt = lengthMatch.value / 100 / METERS_PER_FOOT;
+      lengthIn = 0;
+    } else if (lengthMatch.unit === 'in') {
+      const split = splitLengthImperial(lengthMatch.value / 12);
+      lengthFt = split.lengthFt;
+      lengthIn = split.lengthIn;
+    } else if (lengthMatch.unit === 'm' || (lengthMatch.unit === 'none' && isMetric)) {
       lengthFt = lengthMatch.value / METERS_PER_FOOT;
       lengthIn = 0;
     } else {

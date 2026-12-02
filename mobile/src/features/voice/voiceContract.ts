@@ -63,6 +63,18 @@ const SPECIES_ALIASES: Record<string, string[]> = {
   acacia: ['acacia', 'akashi', 'babla', 'আকাশমণি', 'আকাশি', 'বাবলা'],
 };
 
+function matchesSpeciesCandidate(
+  query: string,
+  queryTokens: string[],
+  candidate: string,
+): boolean {
+  if (!candidate) return false;
+  if (candidate.length <= 3) {
+    return queryTokens.includes(candidate);
+  }
+  return query.includes(candidate);
+}
+
 /** Matches a spoken Bengali/English wood species string against the local species catalog. */
 export function matchWoodSpecies(
   spokenSpecies: string | null | undefined,
@@ -78,14 +90,16 @@ export function matchWoodSpecies(
     }
   }
 
+  const queryTokens = query.split(/[\s,;|./!?()'"-]+/).filter(Boolean);
+
   for (const species of speciesList) {
     const enLower = species.nameEn.toLowerCase();
     const bnLower = species.nameBn.toLowerCase();
     const aliases = SPECIES_ALIASES[enLower] ?? [];
     if (
-      aliases.some((alias) => query.includes(alias)) ||
-      (enLower.length > 0 && query.includes(enLower)) ||
-      (bnLower.length > 0 && query.includes(bnLower))
+      aliases.some((alias) => matchesSpeciesCandidate(query, queryTokens, alias)) ||
+      matchesSpeciesCandidate(query, queryTokens, enLower) ||
+      matchesSpeciesCandidate(query, queryTokens, bnLower)
     ) {
       return species;
     }
@@ -122,7 +136,10 @@ function wireItemToFormDraft(
   speciesList: ReadonlyArray<WoodSpecies>,
   fallbackUnitSystem: UnitSystem,
 ): MeasurementFormDraft {
-  const unitSystem: UnitSystem = wire.unit_system === 'metric' ? 'metric' : fallbackUnitSystem;
+  const unitSystem: UnitSystem =
+    wire.unit_system === 'metric' || wire.unit_system === 'imperial'
+      ? wire.unit_system
+      : fallbackUnitSystem;
   const matchedSpecies = matchWoodSpecies(wire.wood_species, speciesList);
 
   const totalLengthFt =
