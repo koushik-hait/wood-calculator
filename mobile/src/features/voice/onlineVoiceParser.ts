@@ -28,6 +28,7 @@ export interface OnlineVoiceParseOptions {
   baseUrl?: string;
   attestSecret?: string;
   timeoutMs?: number;
+  signal?: AbortSignal;
   fetchFn?: typeof fetch;
 }
 
@@ -62,7 +63,23 @@ export async function parseAudioOnline(
   }
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
+
+  const onExternalAbort = () => {
+    controller.abort();
+  };
+
+  if (options.signal) {
+    if (options.signal.aborted) {
+      controller.abort();
+    } else {
+      options.signal.addEventListener('abort', onExternalAbort, { once: true });
+    }
+  }
 
   try {
     const response = await fetchImpl(endpoint, {
@@ -91,11 +108,18 @@ export async function parseAudioOnline(
     if (err instanceof VoiceApiError) {
       throw err;
     }
-    if (err instanceof Error && (err.name === 'AbortError' || err.message.toLowerCase().includes('abort'))) {
-      throw new VoiceApiError('TIMEOUT', 'Voice request timed out after 8 seconds');
+    if (
+      controller.signal.aborted ||
+      (err instanceof Error && (err.name === 'AbortError' || err.message.toLowerCase().includes('abort')))
+    ) {
+      throw new VoiceApiError(
+        'TIMEOUT',
+        timedOut ? 'Voice request timed out after 8 seconds' : 'Voice request was cancelled',
+      );
     }
     throw new VoiceApiError('NETWORK', 'Could not reach voice parser');
   } finally {
     clearTimeout(timer);
+    options.signal?.removeEventListener('abort', onExternalAbort);
   }
 }

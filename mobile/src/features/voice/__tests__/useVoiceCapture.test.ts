@@ -225,7 +225,7 @@ describe('useVoiceCapture', () => {
     expect(result.current.status).toBe('idle');
   });
 
-  it('handles rate limit error and supports switching to offline mode', async () => {
+  it('handles rate limit error, cleans stale audio on new capture, and supports switching to offline mode', async () => {
     global.fetch = jest.fn().mockResolvedValue({ ok: false, status: 429 }) as unknown as typeof fetch;
 
     const { result } = await renderHook(() =>
@@ -241,13 +241,138 @@ describe('useVoiceCapture', () => {
 
     expect(result.current.status).toBe('idle');
     expect(result.current.errorKind).toBe('rate_limited');
+    expect(mockDeleteAsync).not.toHaveBeenCalled();
+
+    // Starting a new capture after an earlier failed upload deletes the stale temp audio first.
+    mockNetInfoFetch.mockResolvedValueOnce({
+      type: 'none',
+      isConnected: false,
+      isInternetReachable: false,
+    });
+    await act(async () => {
+      await result.current.startVoiceCapture();
+    });
+    expect(mockDeleteAsync).toHaveBeenCalledWith('file:///cache/recorded-voice.m4a', { idempotent: true });
 
     await act(async () => {
       await result.current.switchToOfflineAfterError();
     });
 
-    expect(mockDeleteAsync).toHaveBeenCalledWith('file:///cache/recorded-voice.m4a', { idempotent: true });
     expect(result.current.status).toBe('recording_offline');
     expect(result.current.errorKind).toBeNull();
+  });
+
+  it('aborts in-flight upload and deletes temp audio on cancelVoiceCapture during processing', async () => {
+    let capturedSignal: AbortSignal | undefined;
+    let rejectFetch!: (err: unknown) => void;
+    global.fetch = jest.fn((_url: string, init?: RequestInit) => {
+      capturedSignal = init?.signal ?? undefined;
+      return new Promise((_resolve, reject) => {
+        rejectFetch = reject;
+      });
+    }) as unknown as typeof fetch;
+
+    const { result } = await renderHook(() =>
+      useVoiceCapture({ unitSystem: 'imperial', speciesList: SPECIES }),
+    );
+
+    await act(async () => {
+      await result.current.startVoiceCapture();
+    });
+
+    let stopPromise!: Promise<void>;
+    await act(async () => {
+      stopPromise = result.current.stopVoiceCapture();
+      await Promise.resolve();
+    });
+
+    expect(result.current.status).toBe('processing');
+    expect(capturedSignal?.aborted).toBe(false);
+
+    await act(async () => {
+      await result.current.cancelVoiceCapture();
+    });
+
+    expect(capturedSignal?.aborted).toBe(true);
+    expect(mockDeleteAsync).toHaveBeenCalledWith('file:///cache/recorded-voice.m4a', { idempotent: true });
+    expect(result.current.status).toBe('idle');
+    expect(result.current.errorKind).toBeNull();
+
+    await act(async () => {
+      rejectFetch(Object.assign(new Error('Aborted'), { name: 'AbortError' }));
+      await stopPromise;
+    });
+
+    expect(result.current.status).toBe('idle');
+    expect(result.current.errorKind).toBeNull();
+  });
+
+  it('stops recorder and deletes temp audio when unmounted mid-recording', async () => {
+    const { result, unmount } = await renderHook(() =>
+      useVoiceCapture({ unitSystem: 'imperial', speciesList: SPECIES }),
+    );
+
+    await act(async () => {
+      await result.current.startVoiceCapture();
+    });
+    expect(result.current.status).toBe('recording_online');
+
+    await act(async () => {
+      unmount();
+      await Promise.resolve();
+    });
+
+    expect(mockRecorder.stop).toHaveBeenCalledTimes(1);
+    expect(mockDeleteAsync).toHaveBeenCalledWith('file:///cache/recorded-voice.m4a', { idempotent: true });
+  });
+
+  it('aborts offline speech recognition when unmounted mid-offline-recording', async () => {
+    mockNetInfoFetch.mockResolvedValueOnce({
+      type: 'none',
+      isConnected: false,
+      isInternetReachable: false,
+    });
+
+    const { result, unmount } = await renderHook(() =>
+      useVoiceCapture({ unitSystem: 'imperial', speciesList: SPECIES }),
+    );
+
+    await act(async () => {
+      await result.current.startVoiceCapture();
+    });
+    expect(result.current.status).toBe('recording_offline');
+
+    await act(async () => {
+      unmount();
+    });
+
+    expect(mockSpeechAbort).toHaveBeenCalledTimes(1);
+  });
+
+  it('recovers cleanly to idle with errorKind if ExpoSpeechRecognitionModule.start throws synchronously', async () => {
+    mockNetInfoFetch.mockResolvedValueOnce({
+      type: 'none',
+      isConnected: false,
+      isInternetReachable: false,
+    });
+    mockSpeechGetSupportedLocales.mockResolvedValueOnce({
+      locales: ['bn-IN'],
+      installedLocales: [],
+    });
+    mockSpeechStart.mockImplementationOnce(() => {
+      throw new Error('Recognizer unavailable');
+    });
+
+    const { result } = await renderHook(() =>
+      useVoiceCapture({ unitSystem: 'imperial', speciesList: SPECIES }),
+    );
+
+    await act(async () => {
+      await result.current.startVoiceCapture();
+    });
+
+    expect(result.current.status).toBe('idle');
+    expect(result.current.errorKind).toBe('offline_pack_missing');
+    expect(Object.keys(speechListeners)).toHaveLength(0);
   });
 });

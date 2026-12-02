@@ -99,4 +99,25 @@ describe('onlineVoiceParser & hmacAttest', () => {
       }),
     ).rejects.toMatchObject({ code: 'NETWORK' });
   });
+
+  it('forwards external AbortSignal cancellation to fetch', async () => {
+    const externalController = new AbortController();
+    const fetchSpy = jest.fn((_url: string, init?: RequestInit) => {
+      return new Promise((_resolve, reject) => {
+        init?.signal?.addEventListener('abort', () => {
+          reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }));
+        });
+      });
+    });
+
+    const pending = parseAudioOnline({
+      audioUri: 'file:///cache/a.m4a',
+      baseUrl: 'https://voice.example.com',
+      signal: externalController.signal,
+      fetchFn: fetchSpy as unknown as typeof fetch,
+    });
+
+    externalController.abort();
+    await expect(pending).rejects.toThrow(VoiceApiError);
+  });
 });
