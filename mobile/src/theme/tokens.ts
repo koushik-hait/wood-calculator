@@ -15,6 +15,8 @@ export interface ThemeColors {
   border: string;
   danger: string;
   dangerSurface: string;
+  warning: string;
+  warningSurface: string;
   successSurface: string;
 }
 
@@ -31,6 +33,8 @@ export const LIGHT_COLORS: ThemeColors = {
   border: '#DDD8CE',
   danger: '#C62828',
   dangerSurface: '#FDECEA',
+  warning: '#B45309',
+  warningSurface: '#FEF3C7',
   successSurface: '#E8F5E9',
 };
 
@@ -47,6 +51,8 @@ export const DARK_COLORS: ThemeColors = {
   border: '#2E352E',
   danger: '#EF5350',
   dangerSurface: '#331B1B',
+  warning: '#F59E0B',
+  warningSurface: '#3B2806',
   successSurface: '#19301C',
 };
 

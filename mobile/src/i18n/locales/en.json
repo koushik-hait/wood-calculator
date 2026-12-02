@@ -222,5 +222,49 @@
       "sharingUnavailable": "PDF sharing is not available on this device.",
       "exportFailed": "Could not generate or share PDF. Please try again."
     }
+  },
+  "voice": {
+    "actions": {
+      "micButton": "Voice Input",
+      "stopAndParse": "Stop & Parse",
+      "cancel": "Cancel",
+      "confirmAdd": "Confirm & Add to Lot",
+      "confirmReviewed": "Mark Values Accurate",
+      "tryAgain": "Try Again",
+      "enterManually": "Enter Manually",
+      "retry": "Retry",
+      "useOffline": "Use Offline Speech",
+      "openSettings": "Open App Settings",
+      "downloadPack": "Download Bengali Pack"
+    },
+    "status": {
+      "listening": "Listening ({{elapsed}} / 15s)...",
+      "listeningOffline": "Listening on device...",
+      "processing": "Parsing spoken measurements...",
+      "offlineBanner": "Offline mode: using device speech recognizer",
+      "proxyNotConfigured": "Voice server URL is not configured. Using offline speech recognizer."
+    },
+    "sheet": {
+      "title": "Confirm Spoken Measurements",
+      "sourceOnline": "Online AI",
+      "sourceOffline": "Offline Speech",
+      "transcriptBn": "Bengali Transcript",
+      "translationEn": "English Translation",
+      "itemLabel": "Item {{index}}",
+      "needsReview": "Needs review",
+      "reviewed": "Reviewed",
+      "reviewLockNote": "Amber fields have low confidence or missing details. Review or edit them before adding.",
+      "confidenceTag": "Confidence {{percent}}%"
+    },
+    "errors": {
+      "permissionTitle": "Microphone permission needed",
+      "permissionMessage": "Allow microphone access to dictate timber measurements in Bengali. Manual keypad entry always works without permission.",
+      "unintelligible": "Could not parse measurements clearly. Try speaking closer to the mic or enter manually.",
+      "rateLimited": "Daily or minute voice limit reached. Try offline speech or manual keypad.",
+      "timeout": "Voice server took too long to respond (>8s). Retry, use offline speech, or enter manually.",
+      "serverFailed": "Could not reach voice parser. Retry, use offline speech, or enter manually.",
+      "offlinePackMissing": "Offline Bengali speech pack is missing on this device. Install it in Google Speech settings or enter manually.",
+      "speechFailed": "Device speech recognition could not capture audio. Try again or enter manually."
+    }
   }
 }
